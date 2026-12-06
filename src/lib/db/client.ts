@@ -11,6 +11,7 @@ export async function createPgliteDb(dataDir?: string): Promise<DB> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
+  if (dataDir) (await import("node:fs")).mkdirSync(dataDir, { recursive: true });
   const client = new PGlite(dataDir);
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS });
@@ -33,7 +34,7 @@ const globalForDb = globalThis as unknown as { __amigosDb?: Promise<DB> };
 export function getDb(): Promise<DB> {
   if (!globalForDb.__amigosDb) {
     const url = process.env.DATABASE_URL;
-    globalForDb.__amigosDb = url ? createPostgresDb(url) : createPgliteDb(path.join(process.cwd(), ".data", "pglite"));
+    globalForDb.__amigosDb = url ? createPostgresDb(url) : createPgliteDb(process.env.PGLITE_DIR || path.join(process.cwd(), ".data", "pglite"));
   }
   return globalForDb.__amigosDb;
 }

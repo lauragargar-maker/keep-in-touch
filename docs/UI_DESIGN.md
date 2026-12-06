@@ -66,7 +66,7 @@ Hoy (Dashboard)  ·  Personas  ·  Importar  ·  Ajustes
 - **Tarjeta de recomendación**: nombre, rol, relevancia, estado, **motivos en viñetas** (P2) y 3 acciones:
   - **"Ya hablé"** (primaria): despliega in situ (`<details>`, sin JS) un mini-formulario con canal (por defecto *mensaje*), fecha (hoy) y nota opcional. Al enviar, la tarjeta desaparece. Por qué `<details>`: 1 clic, sin modales, funciona sin JS (P3, P6).
   - **"Posponer"**: 1 semana / 1 mes / 3 meses. Por qué: a veces sabes que no es el momento; sin esto la lista se llena de ruido y se deja de mirar.
-  - **"Idea de mensaje"** (solo si IA activa): genera borrador para copiar. Nunca se envía solo.
+  - **"Idea de mensaje"**: genera un borrador para copiar (con Claude si la IA está activa; si no, con una plantilla). Nunca se envía solo.
 - **Estado vacío**: "¡Todo al día! 🎉" + enlace a Personas. Por qué: refuerzo positivo (P4).
 - **Avisos** (banda superior discreta): error de Gmail con botón "Reconectar".
 
@@ -119,3 +119,24 @@ Cadencias por relevancia (5 campos numéricos con valores por defecto), umbral d
 | Modales para registrar contacto | Más clics, peor en móvil y requieren JS |
 | Librería de componentes (shadcn/MUI) | Para ~6 pantallas, Tailwind directo es más ligero y sin dependencias que mantener |
 | Gráficos en el dashboard | No ayudan a decidir a quién escribir; la "salud de la red" basta con barras simples |
+
+## 7. Implementación: capturas
+
+| Pantalla | Captura |
+|---|---|
+| Hoy | ![Hoy](screenshots/hoy.png) |
+| Hoy — "Ya hablé" desplegado + idea de mensaje | ![Acciones](screenshots/hoy-acciones.png) |
+| Hoy en móvil | ![Móvil](screenshots/hoy-movil.png) |
+| Personas (filtros + edición en bloque) | ![Personas](screenshots/personas.png) |
+| Ficha (historial unificado + texto de LinkedIn analizado) | ![Ficha](screenshots/ficha.png) |
+| Importar — paso 2 Revisar | ![Importar](screenshots/importar-revision.png) |
+| Ajustes | ![Ajustes](screenshots/ajustes.png) |
+
+## 8. Desviaciones respecto al diseño inicial (y por qué)
+
+| Diseño | Implementado | Motivo |
+|---|---|---|
+| "Idea de mensaje" solo con IA | Siempre visible; sin IA usa plantilla | Una plantilla con el nombre y la novedad ya rompe el bloqueo de "¿qué le digo?"; ocultarlo restaba valor sin IA |
+| Barra de navegación igual en móvil | En móvil la navegación baja a una segunda fila a ancho completo | Evita que "Salir" quede descolgado y deja las 4 secciones a un toque |
+| "Felicitar" | Botón "🎉 Ya le felicité" | Deja claro que registra algo que ya has hecho (la app nunca envía mensajes) |
+| Pospuestas en el listado | Se muestran con "⏸ Pospuesta" en lugar del chip de estado | El estado de contacto confunde si la has silenciado a propósito |
