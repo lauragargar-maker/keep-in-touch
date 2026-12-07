@@ -5,7 +5,7 @@ import { NavLinks } from "@/components/nav-links";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Amigos CRM",
+  title: "En contacto",
   description: "Mantén el contacto con tus ex-compañeros de trabajo",
   robots: { index: false, follow: false },
 };
@@ -21,7 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
               <Link href="/" className="text-base font-semibold">
-                🤝 Amigos CRM
+                🤝 En contacto
               </Link>
               <div className="order-last w-full sm:order-none sm:w-auto">
                 <NavLinks />

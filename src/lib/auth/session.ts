@@ -1,7 +1,7 @@
 import { jwtVerify, SignJWT } from "jose";
 
-export const SESSION_COOKIE = "amigos_session";
-export const OAUTH_COOKIE = "amigos_oauth";
+export const SESSION_COOKIE = "kit_session";
+export const OAUTH_COOKIE = "kit_oauth";
 export const SESSION_DAYS = 30;
 
 const enc = (secret: string) => new TextEncoder().encode(secret);
@@ -11,7 +11,7 @@ export async function createSessionToken(email: string, secret: string, now = ne
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt(Math.floor(now.getTime() / 1000))
     .setExpirationTime(Math.floor(now.getTime() / 1000) + SESSION_DAYS * 86_400)
-    .setAudience("amigos-crm")
+    .setAudience("keep-in-touch")
     .sign(enc(secret));
 }
 
@@ -19,7 +19,7 @@ export async function createSessionToken(email: string, secret: string, now = ne
 export async function verifySessionToken(token: string | undefined, secret: string, ownerEmail: string): Promise<string | null> {
   if (!token || !secret) return null;
   try {
-    const { payload } = await jwtVerify(token, enc(secret), { algorithms: ["HS256"], audience: "amigos-crm" });
+    const { payload } = await jwtVerify(token, enc(secret), { algorithms: ["HS256"], audience: "keep-in-touch" });
     const email = typeof payload.email === "string" ? payload.email.toLowerCase() : null;
     return email && email === ownerEmail.toLowerCase() ? email : null;
   } catch {

@@ -1,4 +1,4 @@
-# Diseño de UI — Amigos CRM v1
+# Diseño de UI — En contacto v1
 
 Documento de diseño de la interfaz, con el **porqué** de cada decisión. Complementa `PLAN.md`.
 

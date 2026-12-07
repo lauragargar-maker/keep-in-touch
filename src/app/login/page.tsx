@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="mx-auto mt-16 max-w-sm space-y-6 text-center">
       <div>
         <p className="text-4xl">🤝</p>
-        <h1 className="mt-2 text-2xl font-semibold">Amigos CRM</h1>
+        <h1 className="mt-2 text-2xl font-semibold">En contacto</h1>
         <p className="mt-1 text-stone-600">Mantén el contacto con tus ex-compañeros.</p>
       </div>
       {error && (

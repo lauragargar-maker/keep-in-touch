@@ -25,21 +25,21 @@ async function createPostgresDb(url: string): Promise<DB> {
   return drizzle(pool, { schema }) as unknown as DB;
 }
 
-const globalForDb = globalThis as unknown as { __amigosDb?: Promise<DB> };
+const globalForDb = globalThis as unknown as { __keepInTouchDb?: Promise<DB> };
 
 /**
  * Producción: `DATABASE_URL` (Neon/Postgres). Las migraciones se aplican con `npm run db:migrate` en el despliegue.
  * Desarrollo sin `DATABASE_URL`: PGlite persistido en `.data/` y migrado automáticamente.
  */
 export function getDb(): Promise<DB> {
-  if (!globalForDb.__amigosDb) {
+  if (!globalForDb.__keepInTouchDb) {
     const url = process.env.DATABASE_URL;
-    globalForDb.__amigosDb = url ? createPostgresDb(url) : createPgliteDb(process.env.PGLITE_DIR || path.join(process.cwd(), ".data", "pglite"));
+    globalForDb.__keepInTouchDb = url ? createPostgresDb(url) : createPgliteDb(process.env.PGLITE_DIR || path.join(process.cwd(), ".data", "pglite"));
   }
-  return globalForDb.__amigosDb;
+  return globalForDb.__keepInTouchDb;
 }
 
 /** Solo tests: inyectar una BD. */
 export function setDbForTests(db: DB) {
-  globalForDb.__amigosDb = Promise.resolve(db);
+  globalForDb.__keepInTouchDb = Promise.resolve(db);
 }

@@ -9,7 +9,7 @@ export async function GET() {
   return new NextResponse(JSON.stringify(data, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "content-disposition": `attachment; filename="amigos-crm-${new Date().toISOString().slice(0, 10)}.json"`,
+      "content-disposition": `attachment; filename="en-contacto-${new Date().toISOString().slice(0, 10)}.json"`,
     },
   });
 }

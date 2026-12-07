@@ -1,4 +1,4 @@
-# Plan v1 — "Amigos CRM" (CRM personal para ex-compañeros de trabajo)
+# Plan v1 — "En contacto" (CRM personal para ex-compañeros de trabajo; nombre provisional durante el diseño: "Amigos CRM")
 
 > Estado: **APROBADO** en la ronda 3 de validación con el revisor crítico (ver `PLAN_REVIEW_LOG.md`).
 
@@ -37,7 +37,7 @@ Scraping de LinkedIn (viola ToS), calendario, WhatsApp, multiusuario, app nativa
 
 ### Estructura
 ```
-amigos-crm/
+keep-in-touch/
   src/app/              # páginas y rutas API
   src/lib/domain/       # lógica pura: scoring, estados, motivos, matching, parser CSV, clasificador
   src/lib/db/           # esquema Drizzle, cliente, repositorios
