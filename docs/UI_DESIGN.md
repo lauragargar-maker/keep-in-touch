@@ -140,3 +140,5 @@ Cadencias por relevancia (5 campos numéricos con valores por defecto), umbral d
 | Barra de navegación igual en móvil | En móvil la navegación baja a una segunda fila a ancho completo | Evita que "Salir" quede descolgado y deja las 4 secciones a un toque |
 | "Felicitar" | Botón "🎉 Ya le felicité" | Deja claro que registra algo que ya has hecho (la app nunca envía mensajes) |
 | Pospuestas en el listado | Se muestran con "⏸ Pospuesta" en lugar del chip de estado | El estado de contacto confunde si la has silenciado a propósito |
+| Flecha nativa de los desplegables | Flecha propia (SVG) con margen derecho en todos los `<select>` | La nativa quedaba pegada al borde (feedback de la usuaria al probar la v1) |
+| Borradores sin notas | Casilla opcional en Ajustes «Permitir que use mis notas…» | Petición de la usuaria: mensajes más personales, solo con consentimiento explícito |

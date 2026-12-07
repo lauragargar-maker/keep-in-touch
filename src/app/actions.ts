@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth/require-owner";
-import { addDays, daysBetween, formatRelativeDays, parseDay } from "@/lib/domain/dates";
+import { addDays, parseDay } from "@/lib/domain/dates";
 import { CHANNELS, DIRECTIONS, UPDATE_TYPES, isRelevance, type Channel, type Direction, type Importance, type Relevance, type UpdateStatus, type UpdateType } from "@/lib/domain/types";
 import { getDb } from "@/lib/db/client";
 import {
@@ -27,6 +27,7 @@ import { createGmailApi } from "@/lib/integrations/gmail/google-client";
 import { runGmailSync } from "@/lib/integrations/gmail/sync";
 import { LinkedinCsvError } from "@/lib/integrations/linkedin/csv";
 import { evaluateAll, timeZone } from "@/lib/services/dashboard";
+import { buildDraftContext } from "@/lib/services/drafts";
 import { applyLinkedinImport, previewLinkedinImport, type ImportResult } from "@/lib/services/linkedin-import";
 import { env } from "@/lib/env";
 import type { ImportPlan } from "@/lib/integrations/linkedin/plan-import";
@@ -229,14 +230,7 @@ export async function draftMessageAction(personId: string): Promise<{ text: stri
   const item = evaluated.find((e) => e.person.id === personId);
   if (!item) return { text: "", engine: "reglas" };
   const ai = getAiProvider(settings.aiEnabled);
-  const days = daysBetween(item.evaluation.lastContact, now, timeZone());
-  const text = await ai.draftMessage({
-    name: item.person.name,
-    company: item.person.company,
-    position: item.person.position,
-    reasons: item.evaluation.reasons.map((r) => r.text),
-    lastContactText: item.evaluation.neverContacted ? "sin registrar" : formatRelativeDays(days),
-  });
+  const text = await ai.draftMessage(buildDraftContext(item, { now, timeZone: timeZone(), includeNotes: ai.kind === "claude" && settings.aiUseNotes }));
   return { text, engine: ai.kind };
 }
 
@@ -285,7 +279,7 @@ export async function saveSettingsAction(_prev: FormState, fd: FormData): Promis
   }
   const threshold = Number(str(fd, "recipientThreshold"));
   if (!Number.isInteger(threshold) || threshold < 1 || threshold > 100) return { error: "Umbral de destinatarios no válido (1–100)" };
-  await saveSettings(await getDb(), { cadences, recipientThreshold: threshold, aiEnabled: fd.get("aiEnabled") === "on" });
+  await saveSettings(await getDb(), { cadences, recipientThreshold: threshold, aiEnabled: fd.get("aiEnabled") === "on", aiUseNotes: fd.get("aiUseNotes") === "on" });
   refreshAll();
   revalidatePath("/ajustes");
   return { ok: "Ajustes guardados" };

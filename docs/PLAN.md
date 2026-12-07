@@ -133,7 +133,8 @@ archivar, borrar. Listado con **búsqueda**, filtros (relevancia, estado, etique
 ### 5.4 IA (opcional)
 - Interfaz `AiProvider { classify(text), draftMessage(ctx) }` con `RuleBasedProvider` (siempre disponible) y `ClaudeProvider` (SDK oficial,
   salida estructurada). Si la llamada falla → fallback a reglas.
-- Se envía el mínimo: texto a clasificar; para borradores, nombre, empresa/puesto, motivos y fecha del último contacto (sin notas privadas).
+- Se envía el mínimo: texto a clasificar; para borradores, nombre, empresa/puesto, motivos y fecha del último contacto.
+  Las notas privadas solo se añaden si la usuaria activa el ajuste opcional `ai_use_notes` (añadido tras la v1, desactivado por defecto).
 - Borradores: nunca se envían solos; se muestran para copiar.
 
 ## 6. Seguridad y privacidad

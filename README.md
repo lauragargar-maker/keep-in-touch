@@ -74,7 +74,9 @@ npm run lint       # comprobación de tipos
 ## IA (opcional)
 
 Con `ANTHROPIC_API_KEY` **y** el interruptor activado en *Ajustes*, Claude (`AI_MODEL`, por defecto `claude-opus-5-5`) clasifica novedades
-y redacta borradores de mensaje. Sin ello se usan reglas (ES/EN) y plantillas. Nunca se envían tus notas privadas.
+y redacta borradores de mensaje. Sin ello se usan reglas (ES/EN) y plantillas.
+Tus notas privadas de cada persona solo se envían a Claude si activas, además, «Permitir que use mis notas…» en *Ajustes*
+(solo al pedir una idea de mensaje, máx. 2.000 caracteres; se le indica que no mencione temas delicados).
 
 ## Privacidad y seguridad
 

@@ -55,6 +55,28 @@ describe("IA", () => {
     expect(await refused.draftMessage(ctx)).toMatch(/^¡Hola Ana!/);
   });
 
+  it("Claude: incluye las notas en el contexto solo si se le pasan", async () => {
+    const client = fakeClient({ create: () => ({ stop_reason: "end_turn", content: [{ type: "text", text: "¡Hola!" }] }) });
+    const p = new ClaudeProvider("m", new RuleBasedProvider(), client);
+    const create = client.beta.messages.create as unknown as ReturnType<typeof vi.fn>;
+    const userContent = (i: number) => ((create.mock.calls[i] as unknown as [{ messages: { content: string }[] }])[0].messages[0].content);
+
+    await p.draftMessage(ctx);
+    expect(userContent(0)).not.toContain("Notas privadas");
+
+    await p.draftMessage({ ...ctx, notes: "Dos hijos, Leo y Vera. Corre maratones." });
+    expect(userContent(1)).toContain("Notas privadas de la usuaria sobre esta persona:\nDos hijos, Leo y Vera. Corre maratones.");
+
+    await p.draftMessage({ ...ctx, notes: "x".repeat(5000) });
+    expect(userContent(2)).toContain("x".repeat(2000));
+    expect(userContent(2)).not.toContain("x".repeat(2001));
+  });
+
+  it("las plantillas sin IA nunca usan las notas", async () => {
+    const r = new RuleBasedProvider();
+    expect(await r.draftMessage({ ...ctx, notes: "SECRETO" })).not.toContain("SECRETO");
+  });
+
   it("Claude: devuelve el texto del borrador", async () => {
     const p = new ClaudeProvider("m", new RuleBasedProvider(), fakeClient({ create: () => ({ stop_reason: "end_turn", content: [{ type: "text", text: " ¡Hola Ana! ¿Café? " }] }) }));
     expect(await p.draftMessage(ctx)).toBe("¡Hola Ana! ¿Café?");

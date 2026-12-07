@@ -133,10 +133,13 @@ describe("ajustes, snapshots y export", () => {
     const s = await getSettings(db);
     expect(s.cadences[5]).toBe(30);
     expect(s.aiEnabled).toBe(false);
+    expect(s.aiUseNotes).toBe(false);
     await saveSettings(db, { cadences: { 1: 400, 2: 200, 3: 100, 4: 50, 5: 20 }, aiEnabled: true });
     const s2 = await getSettings(db);
     expect(s2.cadences[5]).toBe(20);
     expect(s2.aiEnabled).toBe(true);
+    await saveSettings(db, { aiUseNotes: true });
+    expect((await getSettings(db)).aiUseNotes).toBe(true);
   });
 
   it("latestSnapshots devuelve el más reciente por persona", async () => {

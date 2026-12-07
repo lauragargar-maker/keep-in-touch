@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { saveSettingsAction } from "@/app/actions";
 import type { Cadences } from "@/lib/domain/types";
 
-export function SettingsForm(props: { cadences: Cadences; recipientThreshold: number; aiEnabled: boolean; aiKeyPresent: boolean; aiModel: string }) {
+export function SettingsForm(props: { cadences: Cadences; recipientThreshold: number; aiEnabled: boolean; aiUseNotes: boolean; aiKeyPresent: boolean; aiModel: string }) {
   const [state, action, pending] = useActionState(saveSettingsAction, undefined);
   return (
     <form action={action} className="card max-w-2xl space-y-5 p-5">
@@ -33,9 +33,13 @@ export function SettingsForm(props: { cadences: Cadences; recipientThreshold: nu
           <input type="checkbox" name="aiEnabled" defaultChecked={props.aiEnabled} disabled={!props.aiKeyPresent} />
           Usar Claude para detectar novedades y sugerir mensajes
         </label>
+        <label className="flex items-center gap-2 pl-6 text-sm">
+          <input type="checkbox" name="aiUseNotes" defaultChecked={props.aiUseNotes} disabled={!props.aiKeyPresent} />
+          Permitir que use mis notas de cada persona al redactar borradores
+        </label>
         {props.aiKeyPresent ? (
           <p className="text-xs text-stone-500">
-            Modelo: <code>{props.aiModel}</code>. Se envían a Anthropic solo: el texto que pegas o el asunto+fragmento de emails recibidos (para clasificar), y nombre, empresa, puesto y motivos (para borradores). Nunca tus notas.
+            Modelo: <code>{props.aiModel}</code>. Se envían a Anthropic solo: el texto que pegas o el asunto+fragmento de emails recibidos (para clasificar), y nombre, empresa, puesto y motivos (para borradores). Tus notas solo se envían si marcas la segunda casilla, y solo al pedir una idea de mensaje (máx. 2.000 caracteres); se le indica que no mencione temas delicados.
           </p>
         ) : (
           <p className="text-xs text-stone-500">Para activarla, añade ANTHROPIC_API_KEY a las variables de entorno. Sin ella se usan reglas y plantillas.</p>

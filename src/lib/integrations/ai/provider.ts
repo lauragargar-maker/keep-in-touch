@@ -10,6 +10,8 @@ export interface DraftContext {
   position: string | null;
   reasons: string[];
   lastContactText: string;
+  /** Notas privadas de la usuaria; solo se rellenan si ha dado permiso en Ajustes. */
+  notes?: string;
 }
 
 export interface AiProvider {
@@ -51,7 +53,13 @@ No infieras información de salud ni otros datos sensibles: si aparecen, ignóra
 
 const DRAFT_SYSTEM = `Redactas borradores breves (2–4 frases) para que la usuaria retome el contacto con un ex-compañero de trabajo.
 Tono cercano, natural y en español de España, sin sonar a plantilla comercial. No inventes datos que no estén en el contexto.
+Si recibes notas privadas de la usuaria sobre la persona, úsalas para personalizar el mensaje solo cuando encajen con naturalidad
+(p. ej. preguntar por sus hijos o por una afición). Nunca menciones temas delicados (salud, duelos, problemas familiares,
+económicos o laborales) aunque aparezcan en las notas, y no des a entender que la usuaria lleva notas sobre la persona.
 Devuelve solo el texto del mensaje, sin saludo de firma ni comillas.`;
+
+/** Límite de caracteres de notas enviadas a la IA. */
+export const MAX_NOTES_CHARS = 2000;
 
 export class ClaudeProvider implements AiProvider {
   readonly kind = "claude" as const;
@@ -93,6 +101,7 @@ export class ClaudeProvider implements AiProvider {
       ctx.position || ctx.company ? `Ahora: ${[ctx.position, ctx.company].filter(Boolean).join(" en ")}` : "",
       `Último contacto: ${ctx.lastContactText}`,
       `Motivos para escribir:\n- ${ctx.reasons.join("\n- ")}`,
+      ctx.notes?.trim() ? `Notas privadas de la usuaria sobre esta persona:\n${ctx.notes.trim().slice(0, MAX_NOTES_CHARS)}` : "",
     ]
       .filter(Boolean)
       .join("\n");

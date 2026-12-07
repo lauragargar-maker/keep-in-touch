@@ -1,0 +1,1 @@
+ALTER TABLE "settings" ADD COLUMN "ai_use_notes" boolean DEFAULT false NOT NULL;

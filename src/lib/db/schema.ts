@@ -114,6 +114,8 @@ export const settings = pgTable("settings", {
   id: integer("id").primaryKey().default(1),
   cadences: jsonb("cadences").$type<Cadences>(),
   aiEnabled: boolean("ai_enabled").notNull().default(false),
+  /** La IA puede leer las notas privadas al redactar borradores (opt-in). */
+  aiUseNotes: boolean("ai_use_notes").notNull().default(false),
   recipientThreshold: integer("recipient_threshold").notNull().default(5),
   gmailTokens: text("gmail_tokens"),
   gmailAccount: text("gmail_account"),
