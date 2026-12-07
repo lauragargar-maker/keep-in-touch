@@ -1,98 +1,100 @@
-# 🤝 En contacto (Keep in touch)
+# 🤝 Keep in touch (En contacto)
 
-CRM personal para **no perder el contacto con tus ex-compañeros de trabajo**.
-Cada persona tiene una ficha con su relevancia (1–5), historial de contactos y novedades (de LinkedIn, Gmail o añadidas a mano),
-y la pantalla **Hoy** te dice a quién escribir y por qué.
+A personal CRM to **stay in touch with your former coworkers**.
+Every person has a profile with a relevance level (1–5), a contact history and life/career updates (from LinkedIn, Gmail or added by hand),
+and the **Hoy** ("Today") screen tells you who to reach out to and why.
 
-- 📄 Plan validado: [`docs/PLAN.md`](docs/PLAN.md) · registro de validación: [`docs/PLAN_REVIEW_LOG.md`](docs/PLAN_REVIEW_LOG.md)
-- 🎨 Diseño de UI y razones: [`docs/UI_DESIGN.md`](docs/UI_DESIGN.md)
+The app's user interface is in Spanish ("En contacto"); UI labels are quoted below as they appear on screen.
 
-![Pantalla Hoy](docs/screenshots/hoy.png)
+- 📄 Validated plan: [`docs/PLAN.md`](docs/PLAN.md) · review log: [`docs/PLAN_REVIEW_LOG.md`](docs/PLAN_REVIEW_LOG.md)
+- 🎨 UI design and rationale: [`docs/UI_DESIGN.md`](docs/UI_DESIGN.md)
 
-## Cómo funciona la recomendación
+![Today screen](docs/screenshots/hoy.png)
 
-| Relevancia | 5 | 4 | 3 | 2 | 1 |
+## How recommendations work
+
+| Relevance | 5 | 4 | 3 | 2 | 1 |
 |---|---|---|---|---|---|
-| Hablar cada (editable) | 30 d | 60 d | 90 d | 180 d | 365 d |
+| Talk every (editable) | 30 d | 60 d | 90 d | 180 d | 365 d |
 
-- Puntuación = tiempo sin hablar (relativo a su cadencia, con tope) × peso de la relevancia + novedades recientes sin atender.
-- Las personas de relevancia **4–5 vencidas aparecen siempre**; del resto, las 7 con más puntuación.
-- Cada recomendación explica el motivo («Hace 74 días que no habláis (objetivo: cada 30)», «Novedad: nuevo trabajo en Google»).
-- Registrar un contacto («Ya hablé») reinicia el contador y marca como atendidas sus novedades. «Posponer» la oculta 1 semana/1 mes/3 meses.
+- Score = time since last contact (relative to the person's cadence, capped) × relevance weight + recent unattended updates.
+- Overdue people with relevance **4–5 always show up**; from the rest, the 7 with the highest score.
+- Every recommendation explains why ("Hace 74 días que no habláis (objetivo: cada 30)" — 74 days since you last talked, target every 30; "Novedad: nuevo trabajo en Google" — update: new job at Google).
+- Logging a contact ("Ya hablé" — "I talked to them") resets the counter and marks their updates as handled. "Posponer" (snooze) hides the person for 1 week / 1 month / 3 months.
 
-## Desarrollo local (sin configurar nada externo)
+## Local development (no external setup needed)
 
-Requisitos: Node 22+.
+Requirements: Node 22+.
 
 ```bash
 git clone https://github.com/lauragargar-maker/keep-in-touch.git
 cd keep-in-touch
 npm install
-cp .env.example .env.local      # y rellena OWNER_EMAIL, SESSION_SECRET, ENCRYPTION_KEY (openssl rand -base64 32)
-echo "DEV_LOGIN=1" >> .env.local # botón "Entrar (modo desarrollo)" sin Google
-npm run db:seed                  # datos de ejemplo (opcional)
+cp .env.example .env.local      # then fill in OWNER_EMAIL, SESSION_SECRET, ENCRYPTION_KEY (openssl rand -base64 32)
+echo "DEV_LOGIN=1" >> .env.local # adds a "Entrar (modo desarrollo)" button to log in without Google
+npm run db:seed                  # sample data (optional)
 npm run dev                      # http://localhost:3000
 ```
 
-Sin `DATABASE_URL` se usa **PGlite** (Postgres embebido) guardado en `.data/`.
+Without `DATABASE_URL` the app uses **PGlite** (embedded Postgres) stored in `.data/`.
 
 ## Tests
 
 ```bash
-npm test           # unitarios + integración (Vitest + PGlite, ~20 s)
-npm run test:e2e   # extremo a extremo (Playwright; arranca su propio servidor)
-npm run lint       # comprobación de tipos
+npm test           # unit + integration (Vitest + PGlite, ~20 s)
+npm run test:e2e   # end-to-end (Playwright; starts its own server)
+npm run lint       # type checking
 ```
 
-## Despliegue en la nube (Vercel + Neon)
+## Cloud deployment (Vercel + Neon)
 
-1. **Base de datos**: crea un proyecto gratuito en [Neon](https://neon.tech) y copia la cadena de conexión *pooled* → `DATABASE_URL`.
-2. **Google OAuth** (login + Gmail), en [Google Cloud Console](https://console.cloud.google.com/):
-   1. Crea un proyecto → *APIs y servicios* → habilita **Gmail API**.
-   2. *Pantalla de consentimiento OAuth*: tipo **Externo**, añade tu email como usuario de prueba y los scopes `openid`, `email`, `profile`, `gmail.readonly`.
-   3. **Publica la app** («Publicar aplicación» → *En producción*). No hace falta verificarla para uso personal: Google mostrará el aviso
-      «Google no ha verificado esta aplicación» → *Configuración avanzada* → *Ir a …*. Si la dejas en modo *Testing*, el permiso de Gmail
-      caduca cada 7 días y tendrías que reconectar.
-   4. *Credenciales* → **ID de cliente OAuth** (Aplicación web). URI de redirección: `https://TU-APP.vercel.app/api/auth/callback`
-      (y `http://localhost:3000/api/auth/callback` para local). Copia `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
-3. **Vercel**: importa el repositorio `keep-in-touch` (la app está en la raíz) y define las variables de `.env.example`
-   (`OWNER_EMAIL`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `APP_URL`, `DATABASE_URL`, `GOOGLE_*`, `CRON_SECRET`; opcionales `ANTHROPIC_API_KEY`, `AI_MODEL`).
-   **No** definas `DEV_LOGIN` en producción (de todas formas se ignora).
-   El build aplica las migraciones (`vercel.json`) y programa la sincronización diaria de Gmail (Vercel Cron envía `Authorization: Bearer $CRON_SECRET`).
-4. Entra con tu cuenta de Google → *Importar* → *Conectar Gmail* → *Sincronizar ahora* (la primera vez trae 12 meses).
+1. **Database**: create a free project on [Neon](https://neon.tech) and copy the *pooled* connection string → `DATABASE_URL`.
+2. **Google OAuth** (login + Gmail), in [Google Cloud Console](https://console.cloud.google.com/):
+   1. Create a project → *APIs & Services* → enable the **Gmail API**.
+   2. *OAuth consent screen*: type **External**, add your email as a test user and the scopes `openid`, `email`, `profile`, `gmail.readonly`.
+   3. **Publish the app** ("Publish app" → *In production*). Verification is not needed for personal use: Google will show the
+      "Google hasn't verified this app" warning → *Advanced* → *Go to …*. If you leave it in *Testing* mode, the Gmail permission
+      expires every 7 days and you would have to reconnect.
+   4. *Credentials* → **OAuth client ID** (Web application). Redirect URI: `https://YOUR-APP.vercel.app/api/auth/callback`
+      (and `http://localhost:3000/api/auth/callback` for local use). Copy `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+3. **Vercel**: import the `keep-in-touch` repository (the app is at the root) and set the variables from `.env.example`
+   (`OWNER_EMAIL`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `APP_URL`, `DATABASE_URL`, `GOOGLE_*`, `CRON_SECRET`; optional `ANTHROPIC_API_KEY`, `AI_MODEL`).
+   Do **not** set `DEV_LOGIN` in production (it is ignored there anyway).
+   The build runs the migrations (`vercel.json`) and schedules the daily Gmail sync (Vercel Cron sends `Authorization: Bearer $CRON_SECRET`).
+4. Sign in with your Google account → *Importar* (Import) → *Conectar Gmail* (Connect Gmail) → *Sincronizar ahora* (Sync now). The first sync fetches the last 12 months.
 
-## Fuentes de datos
+## Data sources
 
-- **LinkedIn**: LinkedIn no tiene API para esto y el scraping viola sus condiciones, así que se usa el **export oficial**
-  (*Configuración → Privacidad de datos → Obtener una copia de tus datos → Contactos*). Impórtalo cada 1–2 meses: los cambios de
-  empresa/puesto respecto al import anterior se convierten en novedades. Los contactos nuevos vienen **desmarcados** para que elijas solo a tus ex-compañeros.
-  También puedes **pegar el texto de un post** en la ficha de una persona y se clasifica automáticamente.
-- **Gmail** (solo lectura): registra cuándo os escribisteis. Los correos con más de N destinatarios (por defecto 5) no cuentan.
-  Los emails recibidos se analizan en busca de novedades («me incorporo a…», «ha nacido…») que quedan como *sugeridas* hasta que las confirmes.
-  Solo se guardan remitente, destinatarios, fecha, asunto y un fragmento.
-- **Manual**: «Ya hablé», novedades y notas.
+- **LinkedIn**: LinkedIn has no API for this and scraping violates its terms, so the app uses the **official export**
+  (*Settings → Data privacy → Get a copy of your data → Connections*). Import it every 1–2 months: company/title changes since the
+  previous import become updates. New connections come **unchecked** so you only pick your former coworkers.
+  You can also **paste the text of a post** into a person's profile and it gets classified automatically.
+- **Gmail** (read-only): records when you emailed each other. Emails with more than N recipients (5 by default) don't count.
+  Received emails are scanned for updates ("me incorporo a…" / "I'm joining…", "ha nacido…" / "was born…"), which stay as *suggested* until you confirm them.
+  Only sender, recipients, date, subject and a snippet are stored.
+- **Manual**: "Ya hablé", updates and notes.
 
-## IA (opcional)
+## AI (optional)
 
-Con `ANTHROPIC_API_KEY` **y** el interruptor activado en *Ajustes*, Claude (`AI_MODEL`, por defecto `claude-opus-5-5`) clasifica novedades
-y redacta borradores de mensaje. Sin ello se usan reglas (ES/EN) y plantillas.
-Tus notas privadas de cada persona solo se envían a Claude si activas, además, «Permitir que use mis notas…» en *Ajustes*
-(solo al pedir una idea de mensaje, máx. 2.000 caracteres; se le indica que no mencione temas delicados).
+With `ANTHROPIC_API_KEY` **and** the toggle enabled in *Ajustes* (Settings), Claude (`AI_MODEL`, default `claude-opus-5-5`) classifies updates
+and drafts messages. Without it, rules (Spanish/English) and templates are used instead.
+Your private notes about each person are only sent to Claude if you also enable "Permitir que use mis notas…" (allow it to use my notes) in *Ajustes*
+(only when asking for a message idea, max. 2,000 characters; Claude is told not to mention sensitive topics).
 
-## Privacidad y seguridad
+## Privacy and security
 
-- Solo `OWNER_EMAIL` (con email verificado en Google) puede entrar. Cada página, acción y API comprueba la sesión (no solo el proxy).
-- Tokens de Gmail cifrados (AES-256-GCM). Cookie de sesión `httpOnly` + `Secure` + `SameSite=Lax`, 30 días.
-- *Ajustes → Exportar todo (JSON)* para copia de seguridad. Borrar una persona elimina todo su historial.
+- Only `OWNER_EMAIL` (with a Google-verified email) can sign in. Every page, action and API route checks the session (not just the proxy).
+- Gmail tokens are encrypted (AES-256-GCM). Session cookie is `httpOnly` + `Secure` + `SameSite=Lax`, valid for 30 days.
+- *Ajustes → Exportar todo (JSON)* (Export everything) for backups. Deleting a person removes their whole history.
 
-## Estructura
+## Structure
 
 ```
-src/lib/domain/        lógica pura (puntuación, fechas, clasificador, matching)
-src/lib/db/            esquema Drizzle, cliente (Postgres/PGlite), repositorio
+src/lib/domain/        pure logic (scoring, dates, classifier, matching)
+src/lib/db/            Drizzle schema, client (Postgres/PGlite), repository
 src/lib/integrations/  linkedin/, gmail/, ai/
-src/lib/services/      dashboard, import de LinkedIn
-src/lib/auth/          OAuth Google, sesión
-src/app/               páginas, server actions, rutas API
+src/lib/services/      dashboard, LinkedIn import
+src/lib/auth/          Google OAuth, session
+src/app/               pages, server actions, API routes
 tests/                 unit/, integration/, e2e/, fixtures/
 ```
