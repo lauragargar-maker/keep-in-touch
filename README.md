@@ -25,7 +25,8 @@ y la pantalla **Hoy** te dice a quién escribir y por qué.
 Requisitos: Node 22+.
 
 ```bash
-cd amigos-crm
+git clone https://github.com/lauragargar-maker/my-network-keeper.git
+cd my-network-keeper
 npm install
 cp .env.example .env.local      # y rellena OWNER_EMAIL, SESSION_SECRET, ENCRYPTION_KEY (openssl rand -base64 32)
 echo "DEV_LOGIN=1" >> .env.local # botón "Entrar (modo desarrollo)" sin Google
@@ -54,7 +55,7 @@ npm run lint       # comprobación de tipos
       caduca cada 7 días y tendrías que reconectar.
    4. *Credenciales* → **ID de cliente OAuth** (Aplicación web). URI de redirección: `https://TU-APP.vercel.app/api/auth/callback`
       (y `http://localhost:3000/api/auth/callback` para local). Copia `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
-3. **Vercel**: importa el repositorio, *Root Directory* = `amigos-crm`, y define las variables de `.env.example`
+3. **Vercel**: importa el repositorio `my-network-keeper` (la app está en la raíz) y define las variables de `.env.example`
    (`OWNER_EMAIL`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `APP_URL`, `DATABASE_URL`, `GOOGLE_*`, `CRON_SECRET`; opcionales `ANTHROPIC_API_KEY`, `AI_MODEL`).
    **No** definas `DEV_LOGIN` en producción (de todas formas se ignora).
    El build aplica las migraciones (`vercel.json`) y programa la sincronización diaria de Gmail (Vercel Cron envía `Authorization: Bearer $CRON_SECRET`).
