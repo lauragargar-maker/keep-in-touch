@@ -1,4 +1,4 @@
-/** Normalización y matching de personas (import LinkedIn, Gmail). */
+/** Normalization and matching of people (LinkedIn import, Gmail). */
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -8,7 +8,7 @@ export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
 
-/** Sin tildes, minúsculas, espacios colapsados. */
+/** No accents, lowercase, collapsed whitespace. */
 export function normalizeName(name: string): string {
   return name
     .normalize("NFD")
@@ -47,7 +47,7 @@ export interface MatchQuery {
 
 export type MatchResult<T> = { kind: "match"; person: T; by: "linkedin" | "email" | "nombre" } | { kind: "ambiguo"; candidates: T[] } | { kind: "nuevo" };
 
-/** Prioridad: URL de LinkedIn → email → nombre normalizado (si único). */
+/** Priority: LinkedIn URL → email → normalized name (if unique). */
 export function createMatcher<T extends MatchablePerson>(people: T[]) {
   const byUrl = new Map<string, T>();
   const byEmail = new Map<string, T>();
@@ -65,7 +65,7 @@ export function createMatcher<T extends MatchablePerson>(people: T[]) {
     if (email && byEmail.has(email)) return { kind: "match", person: byEmail.get(email)!, by: "email" };
     const named = byName.get(normalizeName(q.name)) ?? [];
     if (named.length === 1) {
-      // Si ambos tienen URL de LinkedIn y difieren, no es la misma persona.
+      // If both have a LinkedIn URL and they differ, it's not the same person.
       const p = named[0];
       if (url && p.linkedinUrl && normalizeLinkedinUrl(p.linkedinUrl) !== url) return { kind: "nuevo" };
       return { kind: "match", person: p, by: "nombre" };

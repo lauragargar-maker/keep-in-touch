@@ -7,12 +7,12 @@ import { createMatcher, normalizeEmail, normalizeLinkedinUrl, normalizeName } fr
 import { decrypt, encrypt } from "@/lib/crypto";
 import { randomBytes } from "node:crypto";
 
-describe("fechas", () => {
+describe("dates", () => {
   it("toLocalDay y daysBetween", () => {
     expect(toLocalDay(new Date("2026-12-05T23:30:00Z"), "Europe/Madrid")).toBe("2026-12-06");
     expect(daysBetween(new Date("2026-01-01T12:00:00Z"), new Date("2026-03-01T12:00:00Z"), "UTC")).toBe(59);
   });
-  it("parseDay valida el formato", () => {
+  it("parseDay validates the format", () => {
     expect(parseDay("2026-02-03")?.toISOString()).toBe("2026-02-03T12:00:00.000Z");
     expect(parseDay("03/02/2026")).toBeNull();
     expect(parseDay("")).toBeNull();
@@ -29,19 +29,19 @@ describe("fechas", () => {
   ])("formatRelativeDays(%s) = %s", (d, s) => expect(formatRelativeDays(d)).toBe(s));
 });
 
-describe("cumpleaños", () => {
+describe("birthdays", () => {
   const now = new Date("2026-12-06T10:00:00Z");
-  it("calcula días hasta el próximo, cruzando de año", () => {
+  it("computes days until the next one, across years", () => {
     expect(daysUntilBirthday(12, 6, now)).toBe(0);
     expect(daysUntilBirthday(12, 10, now)).toBe(4);
     expect(daysUntilBirthday(1, 1, now)).toBe(26);
     expect(daysUntilBirthday(12, 5, now)).toBe(364);
   });
-  it("29-feb se celebra el 28-feb en años no bisiestos", () => {
+  it("Feb 29 is celebrated on Feb 28 in non-leap years", () => {
     expect(daysUntilBirthday(2, 29, new Date("2027-02-27T10:00:00Z"))).toBe(1);
     expect(daysUntilBirthday(2, 29, new Date("2028-02-27T10:00:00Z"))).toBe(2);
   });
-  it("upcomingBirthdays filtra por ventana, archivadas y sin fecha", () => {
+  it("upcomingBirthdays filters by window, archived and missing date", () => {
     const people = [
       { id: "a", name: "A", birthdayMonth: 12, birthdayDay: 10, archived: false },
       { id: "b", name: "B", birthdayMonth: 12, birthdayDay: 8, archived: true },
@@ -54,13 +54,13 @@ describe("cumpleaños", () => {
 });
 
 describe("matching", () => {
-  it("normaliza", () => {
+  it("normalizes", () => {
     expect(normalizeName("  José  Ñúñez-García ")).toBe("jose nunez garcia");
     expect(normalizeEmail(" Ana@Example.COM ")).toBe("ana@example.com");
     expect(normalizeLinkedinUrl("https://www.linkedin.com/in/Ana-Garcia/?trk=x")).toBe("linkedin.com/in/ana-garcia");
     expect(normalizeLinkedinUrl("http://es.linkedin.com/in/ana")).toBe("linkedin.com/in/ana");
   });
-  it("prioriza URL → email → nombre y detecta ambigüedad", () => {
+  it("prioritizes URL → email → name and detects ambiguity", () => {
     const people = [
       { id: "1", name: "Ana García", linkedinUrl: "https://linkedin.com/in/ana", emails: [] },
       { id: "2", name: "Luis Pérez", linkedinUrl: null, emails: ["luis@x.com"] },
@@ -77,7 +77,7 @@ describe("matching", () => {
   });
 });
 
-describe("clasificador por reglas", () => {
+describe("rule-based classifier", () => {
   it.each([
     ["¡Ya ha nacido nuestra hija Lucía! Estamos felices", "hijo"],
     ["We welcomed our baby girl last week", "hijo"],
@@ -92,32 +92,32 @@ describe("clasificador por reglas", () => {
   ])("'%s' → %s", (text, type) => {
     expect(classifyByRules(text)?.type).toBe(type);
   });
-  it("devuelve null si no hay nada relevante", () => {
+  it("returns null if nothing is relevant", () => {
     expect(classifyByRules("Te paso el informe del trimestre")).toBeNull();
     expect(classifyByRules("   ")).toBeNull();
   });
 });
 
-describe("reglas de contacto", () => {
-  it("manual siempre cuenta y atiende", () => {
+describe("contact rules", () => {
+  it("manual always counts and handles updates", () => {
     expect(countsAsContact({ source: "manual", direction: "recibido" })).toBe(true);
     expect(attendsUpdates({ source: "manual", direction: "recibido" })).toBe(true);
   });
-  it("Gmail: CC masivos no cuentan", () => {
+  it("Gmail: mass CCs don't count", () => {
     expect(countsAsContact({ source: "gmail", direction: "enviado", recipients: 2 })).toBe(true);
     expect(countsAsContact({ source: "gmail", direction: "recibido", recipients: 5 })).toBe(true);
     expect(countsAsContact({ source: "gmail", direction: "recibido", recipients: 30 })).toBe(false);
     expect(countsAsContact({ source: "gmail", direction: "enviado", recipients: 8, threshold: 10 })).toBe(true);
   });
-  it("Gmail: solo lo enviado atiende novedades", () => {
+  it("Gmail: only sent email handles updates", () => {
     expect(attendsUpdates({ source: "gmail", direction: "enviado" })).toBe(true);
     expect(attendsUpdates({ source: "gmail", direction: "recibido" })).toBe(false);
   });
 });
 
-describe("cifrado", () => {
+describe("encryption", () => {
   const key = randomBytes(32).toString("base64");
-  it("cifra y descifra; detecta manipulación y clave errónea", () => {
+  it("encrypts and decrypts; detects tampering and wrong key", () => {
     const c = encrypt('{"refresh_token":"abc"}', key);
     expect(c).not.toContain("abc");
     expect(decrypt(c, key)).toBe('{"refresh_token":"abc"}');

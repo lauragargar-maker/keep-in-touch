@@ -1,4 +1,4 @@
-/** Aplica las migraciones a DATABASE_URL (producción). Uso: npm run db:migrate */
+/** Applies migrations to DATABASE_URL (production). Usage: npm run db:migrate */
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";

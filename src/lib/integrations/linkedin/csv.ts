@@ -1,6 +1,6 @@
 import Papa from "papaparse";
 
-/** Fila del export oficial "Connections.csv" de LinkedIn. */
+/** Row of LinkedIn's official "Connections.csv" export. */
 export interface LinkedinConnection {
   firstName: string;
   lastName: string;
@@ -19,7 +19,7 @@ const MONTHS: Record<string, number> = {
   ene: 0, abr: 3, ago: 7, dic: 11,
 };
 
-/** "05 Dec 2026" (formato LinkedIn) o ISO "2026-12-05". */
+/** "05 Dec 2026" (LinkedIn format) or ISO "2026-12-05". */
 export function parseConnectedOn(value: string): Date | null {
   const v = value.trim();
   if (!v) return null;
@@ -35,8 +35,8 @@ export function parseConnectedOn(value: string): Date | null {
 const REQUIRED = ["First Name", "Last Name"];
 
 /**
- * Parser tolerante: BOM, líneas de "Notes:" antes de la cabecera, comillas y comas dentro de campos.
- * Las columnas se localizan por nombre, no por posición.
+ * Lenient parser: BOM, "Notes:" lines before the header, quotes and commas inside fields.
+ * Columns are located by name, not by position.
  */
 export function parseConnectionsCsv(text: string): LinkedinConnection[] {
   const clean = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");

@@ -52,7 +52,7 @@ function refreshAll(personId?: string) {
 function parsePersonForm(fd: FormData): PersonInput {
   const relevance = Number(str(fd, "relevance") || 2);
   if (!isRelevance(relevance)) throw new ValidationError("Relevancia no válida");
-  const birthday = str(fd, "birthday"); // "MM-DD" o "YYYY-MM-DD"
+  const birthday = str(fd, "birthday"); // "MM-DD" or "YYYY-MM-DD"
   let birthdayDay: number | null = null;
   let birthdayMonth: number | null = null;
   let birthdayYear: number | null = null;
@@ -83,7 +83,7 @@ function parsePersonForm(fd: FormData): PersonInput {
   };
 }
 
-// ───────────────────────────── Personas ─────────────────────────────
+// ────────────────────────────── People ──────────────────────────────
 
 export async function createPersonAction(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireOwner();
@@ -149,7 +149,7 @@ export async function bulkEditAction(fd: FormData) {
   refreshAll();
 }
 
-// ─────────────────────────── Interacciones ──────────────────────────
+// ─────────────────────────── Interactions ───────────────────────────
 
 export async function logContactAction(fd: FormData) {
   await requireOwner();
@@ -170,7 +170,7 @@ export async function deleteInteractionAction(fd: FormData) {
   refreshAll(str(fd, "personId"));
 }
 
-// ───────────────────────────── Novedades ────────────────────────────
+// ────────────────────────────── Updates ─────────────────────────────
 
 export async function addUpdateAction(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireOwner();
@@ -205,7 +205,7 @@ export async function setUpdateStatusAction(fd: FormData) {
   refreshAll(str(fd, "personId") || undefined);
 }
 
-/** Felicitar = registrar un mensaje enviado (atiende la novedad). */
+/** Congratulate = log a sent message (handles the update). */
 export async function congratulateAction(fd: FormData) {
   await requireOwner();
   const personId = str(fd, "personId");
@@ -267,7 +267,7 @@ export async function applyImportAction(_prev: PreviewState, fd: FormData): Prom
   return { result };
 }
 
-// ───────────────────────────── Ajustes ──────────────────────────────
+// ───────────────────────────── Settings ─────────────────────────────
 
 export async function saveSettingsAction(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireOwner();

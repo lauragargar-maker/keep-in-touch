@@ -1,6 +1,6 @@
 "use client";
 
-/** Botón de envío con confirmación nativa (para acciones destructivas). */
+/** Submit button with a native confirmation dialog (for destructive actions). */
 export function ConfirmButton({ message, className, children }: { message: string; className?: string; children: React.ReactNode }) {
   return (
     <button

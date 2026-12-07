@@ -14,7 +14,7 @@ export function createOAuthClient(): OAuth2Client {
   });
 }
 
-/** URL de autorización con state + PKCE. Gmail pide refresh token (offline + consent). */
+/** Authorization URL with state + PKCE. Gmail requests a refresh token (offline + consent). */
 export function buildAuthUrl(client: OAuth2Client, purpose: OAuthPurpose, state: string, codeChallenge: string): string {
   return client.generateAuthUrl({
     scope: purpose === "gmail" ? GMAIL_SCOPES : LOGIN_SCOPES,
@@ -27,7 +27,7 @@ export function buildAuthUrl(client: OAuth2Client, purpose: OAuthPurpose, state:
   });
 }
 
-/** Comprueba identidad: email verificado y coincide con OWNER_EMAIL. */
+/** Checks identity: verified email that matches OWNER_EMAIL. */
 export function checkIdentity(payload: { email?: string; email_verified?: boolean } | undefined, ownerEmail: string): { ok: true; email: string } | { ok: false; reason: string } {
   if (!payload?.email) return { ok: false, reason: "Google no devolvió un email" };
   if (!payload.email_verified) return { ok: false, reason: "El email de Google no está verificado" };

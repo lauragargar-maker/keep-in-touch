@@ -2,7 +2,7 @@ import { logContactAction, snoozeAction } from "@/app/actions";
 import { CHANNELS, CHANNEL_LABELS } from "@/lib/domain/types";
 import { toLocalDay } from "@/lib/domain/dates";
 
-/** "Ya hablé": formulario desplegable sin JS (<details>). */
+/** "Ya hablé" (I talked to them): collapsible form without JS (<details>). */
 export function LogContact({ personId, label = "Ya hablé", primary = true }: { personId: string; label?: string; primary?: boolean }) {
   const today = toLocalDay(new Date(), process.env.APP_TIMEZONE || "Europe/Madrid");
   return (

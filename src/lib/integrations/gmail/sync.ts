@@ -14,11 +14,11 @@ export const DEFAULT_BATCH_SIZE = 20;
 export interface SyncOptions {
   ownerEmail: string;
   now?: Date;
-  /** Presupuesto de tiempo de esta invocación (ms). */
+  /** Time budget for this invocation (ms). */
   timeBudgetMs?: number;
   batchSize?: number;
   classify?: (text: string) => Promise<Classification | null> | Classification | null;
-  /** Reloj inyectable (tests). */
+  /** Injectable clock (tests). */
   clock?: () => number;
 }
 
@@ -37,15 +37,15 @@ function gmailDate(d: Date): string {
   return `${y}/${m}/${day}`;
 }
 
-/** Query de Gmail para un lote de direcciones. */
+/** Gmail query for a batch of addresses. */
 export function buildBatchQuery(emails: string[], after: Date): string {
   const terms = emails.flatMap((e) => [`from:${e}`, `to:${e}`, `cc:${e}`]).join(" ");
   return `{${terms}} after:${gmailDate(after)}`;
 }
 
 /**
- * Sincronización reanudable por lotes. Cada invocación avanza hasta agotar el presupuesto de tiempo
- * y guarda el cursor en BD; la siguiente continúa donde se quedó. Idempotente (persona + id de mensaje).
+ * Resumable batched sync. Each invocation advances until the time budget runs out
+ * and stores the cursor in the DB; the next one continues where it left off. Idempotent (person + message id).
  */
 export async function runGmailSync(db: DB, api: GmailApi, opts: SyncOptions): Promise<SyncResult> {
   const now = opts.now ?? new Date();

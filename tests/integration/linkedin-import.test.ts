@@ -15,12 +15,12 @@ beforeEach(async () => {
   db = await freshDb();
 });
 
-describe("import de LinkedIn de punta a punta", () => {
-  it("primer import: crea los elegidos, sin novedades; segundo import detecta el cambio", async () => {
+describe("end-to-end LinkedIn import", () => {
+  it("first import: creates the chosen ones, no updates; second import detects the change", async () => {
     const ana = await createPerson(db, { name: "Ana García", relevance: 5 });
 
     const first = await previewLinkedinImport(db, csv);
-    expect(first.plan.changes).toHaveLength(0); // sin snapshot previo
+    expect(first.plan.changes).toHaveLength(0); // no previous snapshot
     expect(first.plan.unchanged.map((m) => m.personId)).toEqual([ana.id]);
     const pedro = first.plan.newContacts.find((n) => n.row.fullName === "Pedro Sánchez Gil")!;
 
@@ -32,10 +32,10 @@ describe("import de LinkedIn de punta a punta", () => {
     expect(people.map((p) => p.name).sort()).toEqual(["Ana García", "Pedro Sánchez Gil"]);
     const p = people.find((x) => x.name.startsWith("Pedro"))!;
     expect(p).toMatchObject({ relevance: 3, tags: ["Ex-Telefónica"], company: "Telefónica", linkedinUrl: "linkedin.com/in/pedrosg" });
-    // Ana: se rellenan los datos vacíos con LinkedIn
+    // Ana: empty fields are filled in from LinkedIn
     expect((await getPerson(db, ana.id))!.person).toMatchObject({ company: "Google", position: "Product Lead", linkedinUrl: "linkedin.com/in/ana-garcia" });
 
-    // Segundo import: Ana ha cambiado de empresa
+    // Second import: Ana has changed companies
     const second = await previewLinkedinImport(db, csvAnaMoved);
     expect(second.plan.changes).toHaveLength(1);
     const change = second.plan.changes[0];
@@ -47,12 +47,12 @@ describe("import de LinkedIn de punta a punta", () => {
     expect(anaAfter!.person).toMatchObject({ company: "Meta", position: "Director of Product" });
     expect(anaAfter!.updates[0]).toMatchObject({ status: "activa", source: "linkedin_csv", importance: 3 });
 
-    // Re-importar el mismo CSV no duplica nada
+    // Re-importing the same CSV duplicates nothing
     const third = await previewLinkedinImport(db, csvAnaMoved);
     expect(third.plan.changes).toHaveLength(0);
   });
 
-  it("un cambio no aceptado no se guarda y se vuelve a proponer", async () => {
+  it("a rejected change isn't saved and is proposed again", async () => {
     await createPerson(db, { name: "Ana García" });
     await applyLinkedinImport(db, csv, { acceptChanges: [], createNew: [], newRelevance: 2 }, daysAgo(30));
     const before = (await db.select().from(linkedinSnapshots)).length;
@@ -62,10 +62,10 @@ describe("import de LinkedIn de punta a punta", () => {
     expect((await previewLinkedinImport(db, csvAnaMoved)).plan.changes).toHaveLength(plan.plan.changes.length);
   });
 
-  it("contactos nuevos con email ya usado se omiten con motivo", async () => {
+  it("new contacts with an email already in use are skipped with a reason", async () => {
     await createPerson(db, { name: "Otra persona", emails: ["luis@example.com"] });
     const { plan } = await previewLinkedinImport(db, csv);
-    // Luis coincide por email con "Otra persona", así que no es nuevo
+    // Luis matches "Otra persona" by email, so he isn't new
     expect(plan.newContacts.map((n) => n.row.fullName)).not.toContain("Luis Pérez");
   });
 });

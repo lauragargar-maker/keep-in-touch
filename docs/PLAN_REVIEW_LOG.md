@@ -1,31 +1,31 @@
-# Registro de validación del plan
+# Plan review log
 
-Validación iterativa con un subagente revisor crítico (máx. 10 rondas, hasta acuerdo).
+Iterative validation with a critical reviewer subagent (max. 10 rounds, until agreement).
 
-## Ronda 1 — CAMBIOS NECESARIOS
-Bloqueantes: (1) relevancia 5 podía quedar fuera del top N y el ratio sin tope; (2) "nunca contactado" inundaba el dashboard;
-(3) faltaban estados de novedad (sugerida/activa…).
-Importantes: Gmail en modo Testing caduca a 7 días; sync por persona no escalable y sin reanudación; emails recibidos/CC
-masivos marcaban novedades atendidas; auth solo en middleware; auth de test como puerta trasera; privacidad con IA y dato `salud`;
-falta edición en bloque y relevancia por defecto; alcance excesivo sin orden de recorte.
-Menores: primer import sin novedades, `cambio_puesto` vs ascenso, formato fecha, zona horaria, Neon vs Supabase, cumpleaños duplicado,
-"felicitar" sin definir, unicidad de emails.
+## Round 1 — CHANGES REQUIRED
+Blockers: (1) relevance 5 could fall outside the top N and the ratio had no cap; (2) "never contacted" flooded the dashboard;
+(3) update statuses were missing (suggested/active…).
+Important: Gmail in Testing mode expires after 7 days; per-person sync didn't scale and couldn't resume; received emails/mass
+CCs marked updates as handled; auth only in middleware; test auth as a backdoor; privacy with AI and the `health` data type;
+missing bulk editing and default relevance; scope too large with no cut order.
+Minor: first import without updates, `cambio_puesto` (role change) vs promotion, date format, time zone, Neon vs Supabase, duplicated birthday,
+undefined "congratulate", email uniqueness.
 
-**Cambios aplicados**: todos (ver PLAN.md revisión 1): tope ratio=3 + regla dura relevancia ≥ 4; último contacto por defecto = alta o
-"aprox."; `estado` de novedad; app Google "In production"; sync por lotes con cursor y presupuesto de tiempo; `cuenta_como_contacto` y
-solo enviado/mutuo/manual atienden; `requireOwner()` + `proxy.ts`; auth e2e protegida; IA doble llave sin `salud`; relevancia por
-defecto 2 + edición en bloque + búsqueda; fases con "hecho" y orden de recorte; resto de menores.
+**Changes applied**: all of them (see PLAN.md revision 1): ratio cap = 3 + hard rule for relevance ≥ 4; default last contact = creation date or
+"approx."; update `status`; Google app "In production"; batched sync with cursor and time budget; `counts_as_contact` and
+only sent/mutual/manual interactions handle updates; `requireOwner()` + `proxy.ts`; protected e2e auth; two-key AI without `health`; default
+relevance 2 + bulk editing + search; phases with "done" criteria and cut order; the remaining minor points.
 
-## Ronda 2 — CAMBIOS NECESARIOS
-Confirma resueltos los 17 puntos de la ronda 1 y acepta `claude-opus-5-5` configurable como modelo por defecto.
-Nuevos: [IMPORTANTE] `external_id` único global rompía emails a varias personas; [MENOR] fecha aprox. más reciente ignorada;
-`mutuo` nunca asignado por Gmail; novedades sugeridas no caducan; redacción del motivo Neon; cascada incompleta.
+## Round 2 — CHANGES REQUIRED
+Confirms the 17 points from round 1 are resolved and accepts a configurable `claude-opus-5-5` as the default model.
+New: [IMPORTANT] a globally unique `external_id` broke emails sent to several people; [MINOR] a more recent approx. date was ignored;
+`mutuo` (mutual) was never assigned by Gmail; suggested updates never expired; wording of the Neon rationale; incomplete cascade.
 
-**Cambios aplicados**: unicidad `(person_id, external_id)` + test; último contacto = max(interacciones, aprox.); `mutuo` solo manual;
-sugeridas ocultas a los 45 días; redacción Neon; cascada explícita de las 4 tablas hijas.
+**Changes applied**: uniqueness on `(person_id, external_id)` + test; last contact = max(interactions, approx.); `mutuo` manual only;
+suggestions hidden after 45 days; Neon wording; explicit cascade to the 4 child tables.
 
-## Ronda 3 — APROBADO
-Confirma resueltos los 6 puntos de la ronda 2; sin bloqueantes ni importantes. Sugerencia menor aplicada: test de ocultación
-de novedades sugeridas > 45 días.
+## Round 3 — APPROVED
+Confirms the 6 points from round 2 are resolved; no blockers or important issues. Minor suggestion applied: a test for hiding
+suggested updates older than 45 days.
 
-**Resultado**: acuerdo alcanzado en 3 de 10 rondas posibles.
+**Result**: agreement reached in 3 of 10 possible rounds.

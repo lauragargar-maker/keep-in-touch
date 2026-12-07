@@ -21,9 +21,9 @@ export async function previewLinkedinImport(db: DB, csvText: string): Promise<{ 
 }
 
 export interface ImportDecisions {
-  /** Índices de filas con cambios que la usuaria confirma. */
+  /** Indexes of changed rows the user confirms. */
   acceptChanges: number[];
-  /** Índices de contactos nuevos a crear. */
+  /** Indexes of new contacts to create. */
   createNew: number[];
   newRelevance: Relevance;
   newTag?: string;
@@ -37,11 +37,11 @@ export interface ImportResult {
 }
 
 /**
- * Aplica el import. Se vuelve a calcular el plan (no se confía en datos del cliente salvo los índices elegidos).
- * - Coincidencias sin cambios: se guarda snapshot y se rellenan datos vacíos.
- * - Cambios aceptados: se actualiza empresa/puesto, snapshot y novedad activa.
- * - Cambios no aceptados: no se toca nada (se volverán a proponer).
- * - Nuevos elegidos: se crean con la relevancia/etiqueta indicadas.
+ * Applies the import. The plan is recomputed (client data isn't trusted except for the chosen indexes).
+ * - Matches without changes: the snapshot is saved and empty fields are filled in.
+ * - Accepted changes: company/title, snapshot and an active update are saved.
+ * - Rejected changes: nothing is touched (they will be proposed again).
+ * - Chosen new contacts: created with the given relevance/tag.
  */
 export async function applyLinkedinImport(db: DB, csvText: string, decisions: ImportDecisions, now = new Date()): Promise<ImportResult> {
   const { plan } = await previewLinkedinImport(db, csvText);

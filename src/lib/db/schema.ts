@@ -37,7 +37,7 @@ export const personEmails = pgTable(
     personId: uuid("person_id")
       .notNull()
       .references(() => people.id, { onDelete: "cascade" }),
-    /** Siempre normalizado en minúsculas; único global. */
+    /** Always normalized to lowercase; globally unique. */
     email: text("email").notNull(),
   },
   (t) => [uniqueIndex("person_email_email_uq").on(t.email), index("person_email_person_idx").on(t.personId)],
@@ -101,20 +101,20 @@ export const linkedinSnapshots = pgTable(
 );
 
 export interface GmailCursor {
-  /** Momento de inicio de la sincronización en curso (se convierte en lastSyncedAt al terminar). */
+  /** Start time of the sync in progress (becomes lastSyncedAt when it finishes). */
   startedAt: string;
-  /** Fecha desde la que se busca (`after:`). */
+  /** Date to search from (`after:`). */
   afterDate: string;
   batchIndex: number;
   pageToken: string | null;
 }
 
-/** Fila única (id = 1). */
+/** Single row (id = 1). */
 export const settings = pgTable("settings", {
   id: integer("id").primaryKey().default(1),
   cadences: jsonb("cadences").$type<Cadences>(),
   aiEnabled: boolean("ai_enabled").notNull().default(false),
-  /** La IA puede leer las notas privadas al redactar borradores (opt-in). */
+  /** The AI may read private notes when drafting messages (opt-in). */
   aiUseNotes: boolean("ai_use_notes").notNull().default(false),
   recipientThreshold: integer("recipient_threshold").notNull().default(5),
   gmailTokens: text("gmail_tokens"),

@@ -15,10 +15,10 @@ function fakeClient(impl: { parse?: () => unknown; create?: () => unknown }) {
   } as unknown as Anthropic;
 }
 
-describe("IA", () => {
+describe("AI", () => {
   const ctx = { name: "Ana García", company: "Google", position: "PM", reasons: ["Hace 70 días que no habláis (objetivo: cada 30)"], lastContactText: "hace 2 meses" };
 
-  it("sin doble llave usa reglas", () => {
+  it("without both keys it uses rules", () => {
     const prev = process.env.ANTHROPIC_API_KEY;
     delete process.env.ANTHROPIC_API_KEY;
     expect(getAiProvider(true).kind).toBe("reglas");
@@ -29,13 +29,13 @@ describe("IA", () => {
     else process.env.ANTHROPIC_API_KEY = prev;
   });
 
-  it("borrador por reglas usa el nombre de pila y la novedad", async () => {
+  it("rule-based draft uses the first name and the update", async () => {
     const r = new RuleBasedProvider();
     expect(await r.draftMessage(ctx)).toMatch(/^¡Hola Ana!.*Google/);
     expect(await r.draftMessage({ ...ctx, reasons: ["Novedad: Nuevo trabajo en Meta (hace 2 días)"] })).toContain('"Nuevo trabajo en Meta"');
   });
 
-  it("Claude: usa la salida estructurada; relevant=false → null", async () => {
+  it("Claude: uses structured output; relevant=false → null", async () => {
     const client = fakeClient({ parse: () => ({ stop_reason: "end_turn", parsed_output: { relevant: true, type: "hijo", title: "Ha sido madre", importance: 3 } }) });
     const p = new ClaudeProvider("claude-opus-5-5", new RuleBasedProvider(), client);
     expect(await p.classify("Os presento a Lucía")).toEqual({ type: "hijo", title: "Ha sido madre", importance: 3 });
@@ -46,7 +46,7 @@ describe("IA", () => {
     expect(await none.classify("Te paso el informe")).toBeNull();
   });
 
-  it("Claude: si falla la API o rechaza, cae a reglas", async () => {
+  it("Claude: falls back to rules if the API fails or refuses", async () => {
     const failing = new ClaudeProvider("m", new RuleBasedProvider(), fakeClient({ parse: () => { throw new Error("boom"); }, create: () => { throw new Error("boom"); } }));
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await failing.classify("Nos casamos en junio"))?.type).toBe("boda");
@@ -55,7 +55,7 @@ describe("IA", () => {
     expect(await refused.draftMessage(ctx)).toMatch(/^¡Hola Ana!/);
   });
 
-  it("Claude: incluye las notas en el contexto solo si se le pasan", async () => {
+  it("Claude: includes notes in the context only when they are passed", async () => {
     const client = fakeClient({ create: () => ({ stop_reason: "end_turn", content: [{ type: "text", text: "¡Hola!" }] }) });
     const p = new ClaudeProvider("m", new RuleBasedProvider(), client);
     const create = client.beta.messages.create as unknown as ReturnType<typeof vi.fn>;
@@ -72,20 +72,20 @@ describe("IA", () => {
     expect(userContent(2)).not.toContain("x".repeat(2001));
   });
 
-  it("las plantillas sin IA nunca usan las notas", async () => {
+  it("non-AI templates never use notes", async () => {
     const r = new RuleBasedProvider();
     expect(await r.draftMessage({ ...ctx, notes: "SECRETO" })).not.toContain("SECRETO");
   });
 
-  it("Claude: devuelve el texto del borrador", async () => {
+  it("Claude: returns the draft text", async () => {
     const p = new ClaudeProvider("m", new RuleBasedProvider(), fakeClient({ create: () => ({ stop_reason: "end_turn", content: [{ type: "text", text: " ¡Hola Ana! ¿Café? " }] }) }));
     expect(await p.draftMessage(ctx)).toBe("¡Hola Ana! ¿Café?");
   });
 });
 
-describe("sesión y acceso", () => {
+describe("session and access", () => {
   const secret = "s".repeat(32);
-  it("token válido solo para la propietaria", async () => {
+  it("token valid only for the owner", async () => {
     const t = await createSessionToken("yo@gmail.com", secret);
     expect(await verifySessionToken(t, secret, "YO@gmail.com")).toBe("yo@gmail.com");
     expect(await verifySessionToken(t, secret, "otra@gmail.com")).toBeNull();
@@ -93,22 +93,22 @@ describe("sesión y acceso", () => {
     expect(await verifySessionToken(undefined, secret, "yo@gmail.com")).toBeNull();
     expect(await verifySessionToken("basura", secret, "yo@gmail.com")).toBeNull();
   });
-  it("token caducado no vale", async () => {
+  it("expired token is rejected", async () => {
     const t = await createSessionToken("yo@gmail.com", secret, new Date("2020-01-01"));
     expect(await verifySessionToken(t, secret, "yo@gmail.com")).toBeNull();
   });
-  it("login de desarrollo imposible en producción", () => {
+  it("development login impossible in production", () => {
     expect(devLoginAllowed({ NODE_ENV: "production", DEV_LOGIN: "1" })).toBe(false);
     expect(devLoginAllowed({ NODE_ENV: "development" })).toBe(false);
     expect(devLoginAllowed({ NODE_ENV: "development", DEV_LOGIN: "1" })).toBe(true);
   });
-  it("identidad de Google: verificada y en la allowlist", () => {
+  it("Google identity: verified and on the allowlist", () => {
     expect(checkIdentity({ email: "Yo@gmail.com", email_verified: true }, "yo@gmail.com")).toEqual({ ok: true, email: "yo@gmail.com" });
     expect(checkIdentity({ email: "yo@gmail.com", email_verified: false }, "yo@gmail.com").ok).toBe(false);
     expect(checkIdentity({ email: "otra@gmail.com", email_verified: true }, "yo@gmail.com").ok).toBe(false);
     expect(checkIdentity(undefined, "yo@gmail.com").ok).toBe(false);
   });
-  it("rutas públicas", () => {
+  it("public routes", () => {
     expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/api/cron/sync")).toBe(true);
     expect(isPublicPath("/")).toBe(false);

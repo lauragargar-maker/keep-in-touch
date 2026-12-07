@@ -26,8 +26,8 @@ beforeEach(async () => {
   db = await freshDb();
 });
 
-describe("personas", () => {
-  it("crea con valores por defecto y normaliza emails y URL", async () => {
+describe("people", () => {
+  it("creates with defaults and normalizes emails and URL", async () => {
     const p = await createPerson(db, { name: "  Ana García ", emails: ["Ana@X.com", "ana@x.com"], linkedinUrl: "https://www.linkedin.com/in/Ana/" });
     expect(p.name).toBe("Ana García");
     expect(p.relevance).toBe(2);
@@ -35,7 +35,7 @@ describe("personas", () => {
     expect(p.linkedinUrl).toBe("linkedin.com/in/ana");
   });
 
-  it("rechaza nombre vacío, email inválido y emails/LinkedIn ya usados", async () => {
+  it("rejects empty name, invalid email and emails/LinkedIn already in use", async () => {
     await expect(createPerson(db, { name: " " })).rejects.toThrow(ValidationError);
     await expect(createPerson(db, { name: "X", emails: ["no-es-email"] })).rejects.toThrow(/no válido/);
     await createPerson(db, { name: "Ana", emails: ["ana@x.com"], linkedinUrl: "linkedin.com/in/ana" });
@@ -43,7 +43,7 @@ describe("personas", () => {
     await expect(createPerson(db, { name: "Otra", linkedinUrl: "https://linkedin.com/in/ana" })).rejects.toThrow(/ya pertenece a Ana/);
   });
 
-  it("actualiza emails sin chocar consigo misma", async () => {
+  it("updates emails without clashing with itself", async () => {
     const p = await createPerson(db, { name: "Ana", emails: ["ana@x.com"] });
     await updatePerson(db, p.id, { emails: ["ana@x.com", "ana@y.com"], relevance: 5, tags: ["Acme", " Acme ", ""] });
     const got = await getPerson(db, p.id);
@@ -52,7 +52,7 @@ describe("personas", () => {
     expect(got!.person.tags).toEqual(["Acme"]);
   });
 
-  it("edición en bloque: relevancia y etiqueta sin duplicar", async () => {
+  it("bulk edit: relevance and tag without duplicates", async () => {
     const a = await createPerson(db, { name: "A", tags: ["Acme"] });
     const b = await createPerson(db, { name: "B" });
     await bulkUpdatePeople(db, [a.id, b.id], { relevance: 4, addTag: "Acme" });
@@ -63,7 +63,7 @@ describe("personas", () => {
     ]);
   });
 
-  it("borrar persona elimina en cascada emails, interacciones, novedades y snapshots", async () => {
+  it("deleting a person cascades to emails, interactions, updates and snapshots", async () => {
     const p = await createPerson(db, { name: "Ana", emails: ["ana@x.com"] });
     await addInteraction(db, { personId: p.id, date: NOW, channel: "llamada", direction: "mutuo", source: "manual" });
     await addUpdate(db, { personId: p.id, date: NOW, type: "boda", title: "Boda", importance: 3, source: "manual" });
@@ -75,8 +75,8 @@ describe("personas", () => {
   });
 });
 
-describe("interacciones y novedades", () => {
-  it("idempotencia por (persona, external_id): un email a dos personas crea dos interacciones", async () => {
+describe("interactions and updates", () => {
+  it("idempotency per (person, external_id): one email to two people creates two interactions", async () => {
     const a = await createPerson(db, { name: "A" });
     const b = await createPerson(db, { name: "B" });
     const base = { date: NOW, channel: "email" as const, direction: "enviado" as const, source: "gmail" as const, externalId: "msg-1", recipients: 2 };
@@ -86,21 +86,21 @@ describe("interacciones y novedades", () => {
     expect(await db.select().from(interactions)).toHaveLength(2);
   });
 
-  it("las interacciones manuales sin external_id no chocan entre sí", async () => {
+  it("manual interactions without external_id don't clash with each other", async () => {
     const a = await createPerson(db, { name: "A" });
     await addInteraction(db, { personId: a.id, date: NOW, channel: "llamada", direction: "mutuo", source: "manual" });
     await addInteraction(db, { personId: a.id, date: NOW, channel: "llamada", direction: "mutuo", source: "manual" });
     expect(await db.select().from(interactions)).toHaveLength(2);
   });
 
-  it("CC masivo no cuenta como contacto", async () => {
+  it("mass CC doesn't count as contact", async () => {
     const a = await createPerson(db, { name: "A" });
     await addInteraction(db, { personId: a.id, date: NOW, channel: "email", direction: "recibido", source: "gmail", externalId: "m", recipients: 40 });
     const [row] = await listPeople(db);
     expect(row.lastInteractionAt).toBeNull();
   });
 
-  it("contacto manual o enviado atiende novedades activas previas; recibido no", async () => {
+  it("manual or sent contact handles earlier active updates; received doesn't", async () => {
     const a = await createPerson(db, { name: "A" });
     await addUpdate(db, { personId: a.id, date: daysAgo(3), type: "cambio_trabajo", title: "Nuevo trabajo", importance: 3, source: "manual" });
     await addUpdate(db, { personId: a.id, date: daysAgo(3), type: "logro", title: "Sugerida", importance: 1, source: "gmail", status: "sugerida" });
@@ -113,14 +113,14 @@ describe("interacciones y novedades", () => {
     expect(ups.find((u) => u.title === "Sugerida")!.status).toBe("sugerida");
   });
 
-  it("registrar contacto manual cancela la posposición", async () => {
+  it("logging a manual contact cancels the snooze", async () => {
     const a = await createPerson(db, { name: "A" });
     await setSnooze(db, a.id, daysAgo(-10));
     await addInteraction(db, { personId: a.id, date: NOW, channel: "llamada", direction: "mutuo", source: "manual" });
     expect((await getPerson(db, a.id))!.person.snoozedUntil).toBeNull();
   });
 
-  it("dedupe de novedades por clave", async () => {
+  it("update dedupe by key", async () => {
     const a = await createPerson(db, { name: "A" });
     const u = { personId: a.id, date: NOW, type: "logro" as const, title: "X", importance: 1 as const, source: "gmail" as const, dedupeKey: "k" };
     expect(await addUpdate(db, u)).toBe(true);
@@ -128,8 +128,8 @@ describe("interacciones y novedades", () => {
   });
 });
 
-describe("ajustes, snapshots y export", () => {
-  it("ajustes por defecto y guardado", async () => {
+describe("settings, snapshots and export", () => {
+  it("default settings and saving", async () => {
     const s = await getSettings(db);
     expect(s.cadences[5]).toBe(30);
     expect(s.aiEnabled).toBe(false);
@@ -142,14 +142,14 @@ describe("ajustes, snapshots y export", () => {
     expect((await getSettings(db)).aiUseNotes).toBe(true);
   });
 
-  it("latestSnapshots devuelve el más reciente por persona", async () => {
+  it("latestSnapshots returns the most recent one per person", async () => {
     const a = await createPerson(db, { name: "A" });
     await addSnapshot(db, a.id, "Acme", "PM", daysAgo(100));
     await addSnapshot(db, a.id, "Google", "PM", daysAgo(1));
     expect((await latestSnapshots(db)).get(a.id)).toEqual({ company: "Google", position: "PM" });
   });
 
-  it("exportAll incluye todas las tablas", async () => {
+  it("exportAll includes every table", async () => {
     await createPerson(db, { name: "A", emails: ["a@x.com"] });
     const out = await exportAll(db);
     expect(out.people).toHaveLength(1);
@@ -159,7 +159,7 @@ describe("ajustes, snapshots y export", () => {
 });
 
 describe("dashboard", () => {
-  it("recomienda vencidos, muestra novedades y oculta sugeridas caducadas", async () => {
+  it("recommends overdue people, shows updates and hides expired suggestions", async () => {
     const ana = await createPerson(db, { name: "Ana", relevance: 5, approxLastContact: daysAgo(40) });
     const luis = await createPerson(db, { name: "Luis", relevance: 3, approxLastContact: daysAgo(5) });
     const old = await createPerson(db, { name: "Vieja", relevance: 1, approxLastContact: daysAgo(2) });
@@ -174,7 +174,7 @@ describe("dashboard", () => {
     expect(d.totalPeople).toBe(3);
     expect(d.health.find((h) => h.relevance === 5)!.percent).toBe(0);
 
-    // Registrar contacto con Ana la saca del dashboard
+    // Logging a contact with Ana removes her from the dashboard
     await addInteraction(db, { personId: ana.id, date: NOW, channel: "mensaje", direction: "enviado", source: "manual" });
     const d2 = await buildDashboard(db, NOW);
     expect(d2.recommendations.map((r) => r.person.name)).not.toContain("Ana");

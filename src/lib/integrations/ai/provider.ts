@@ -10,7 +10,7 @@ export interface DraftContext {
   position: string | null;
   reasons: string[];
   lastContactText: string;
-  /** Notas privadas de la usuaria; solo se rellenan si ha dado permiso en Ajustes. */
+  /** The user's private notes; only filled in if the user allowed it in Settings. */
   notes?: string;
 }
 
@@ -22,7 +22,7 @@ export interface AiProvider {
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
-/** Siempre disponible, sin coste ni envío de datos a terceros. */
+/** Always available, free, and sends no data to third parties. */
 export class RuleBasedProvider implements AiProvider {
   readonly kind = "reglas" as const;
   async classify(text: string) {
@@ -40,9 +40,9 @@ export class RuleBasedProvider implements AiProvider {
 }
 
 const ClassificationSchema = z.object({
-  relevant: z.boolean().describe("true si el texto describe una novedad personal o profesional relevante de la persona"),
+  relevant: z.boolean().describe("true if the text describes a relevant personal or professional update about the person"),
   type: z.enum(UPDATE_TYPES),
-  title: z.string().describe("Título breve en español, máx. 60 caracteres"),
+  title: z.string().describe("Short title in Spanish, max. 60 characters"),
   importance: z.number().int().min(1).max(3).describe("3 = vital (trabajo nuevo, hijo, boda); 2 = notable; 1 = menor"),
 });
 
@@ -58,7 +58,7 @@ Si recibes notas privadas de la usuaria sobre la persona, úsalas para personali
 económicos o laborales) aunque aparezcan en las notas, y no des a entender que la usuaria lleva notas sobre la persona.
 Devuelve solo el texto del mensaje, sin saludo de firma ni comillas.`;
 
-/** Límite de caracteres de notas enviadas a la IA. */
+/** Character limit for notes sent to the AI. */
 export const MAX_NOTES_CHARS = 2000;
 
 export class ClaudeProvider implements AiProvider {
@@ -129,7 +129,7 @@ export class ClaudeProvider implements AiProvider {
   }
 }
 
-/** IA solo con doble llave: API key en el entorno + interruptor activado en Ajustes. */
+/** AI only with both keys: API key in the environment + toggle enabled in Settings. */
 export function getAiProvider(aiEnabled: boolean): AiProvider {
   if (aiEnabled && process.env.ANTHROPIC_API_KEY) return new ClaudeProvider(process.env.AI_MODEL || "claude-opus-5-5");
   return new RuleBasedProvider();

@@ -8,14 +8,14 @@ async function login(page: Page) {
   await expect(page.getByRole("heading", { name: /Hola/ })).toBeVisible();
 }
 
-test("sin sesión redirige a login y la API responde 401", async ({ page, request }) => {
+test("without a session it redirects to login and the API responds 401", async ({ page, request }) => {
   await page.goto("/personas");
   await expect(page).toHaveURL(/\/login$/);
   expect((await request.get("/api/export")).status()).toBe(401);
   expect((await request.get("/api/cron/sync")).status()).toBe(401);
 });
 
-test("crear persona → aparece en Hoy → registrar contacto → desaparece", async ({ page }) => {
+test("create person → shows up in Today → log contact → disappears", async ({ page }) => {
   await login(page);
   await expect(page.getByText("Aún no tienes a nadie")).toBeVisible();
 
@@ -39,7 +39,7 @@ test("crear persona → aparece en Hoy → registrar contacto → desaparece", a
   await expect(page.getByText("¡Todo al día!")).toBeVisible();
 });
 
-test("importar CSV de LinkedIn eligiendo contactos nuevos", async ({ page }) => {
+test("import LinkedIn CSV choosing new contacts", async ({ page }) => {
   await login(page);
   await page.goto("/importar");
   await page.getByLabel("Archivo Connections.csv").setInputFiles(path.join(import.meta.dirname, "../fixtures/Connections.csv"));
@@ -57,7 +57,7 @@ test("importar CSV de LinkedIn eligiendo contactos nuevos", async ({ page }) => 
   await expect(page.getByTestId("person-row")).toContainText("Telefónica");
 });
 
-test("pegar texto de LinkedIn crea una novedad que aparece en Hoy", async ({ page }) => {
+test("pasting LinkedIn text creates an update that shows up in Today", async ({ page }) => {
   await login(page);
   await page.goto("/personas/nueva");
   await page.getByLabel("Nombre *").fill("Raúl Ortega");

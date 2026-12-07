@@ -9,16 +9,16 @@ import {
   DEFAULT_CADENCES,
 } from "./types";
 
-/** Peso de cada nivel de relevancia en la puntuación. */
+/** Weight of each relevance level in the score. */
 export const RELEVANCE_WEIGHT: Record<Relevance, number> = { 1: 1, 2: 1.5, 3: 2, 4: 3, 5: 4 };
 
-/** Tope del ratio días/cadencia: alguien olvidado durante años no debe dominar a todos los demás. */
+/** Cap on the days/cadence ratio: someone forgotten for years shouldn't dominate everyone else. */
 export const MAX_RATIO = 3;
-/** A partir de este ratio la persona empieza a puntuar por tiempo ("pronto"). */
+/** From this ratio on, the person starts scoring for time ("pronto" — soon). */
 export const SOON_RATIO = 0.8;
-/** Ventana (días) en la que una novedad suma puntuación y en la que se muestran las sugeridas. */
+/** Window (days) in which an update adds to the score and suggested updates are shown. */
 export const UPDATE_WINDOW_DAYS = 45;
-/** Tamaño del top de recomendaciones (además de las obligatorias). */
+/** Size of the top recommendations (in addition to the mandatory ones). */
 export const DEFAULT_TOP_N = 7;
 
 export interface ScoringPerson {
@@ -30,7 +30,7 @@ export interface ScoringPerson {
   createdAt: Date;
   snoozedUntil: Date | null;
   archived: boolean;
-  /** Fecha de la interacción más reciente que cuenta como contacto. */
+  /** Date of the most recent interaction that counts as contact. */
   lastInteractionAt: Date | null;
 }
 
@@ -54,7 +54,7 @@ export interface Evaluation {
   relevance: Relevance;
   excluded: boolean;
   lastContact: Date;
-  /** true si nunca se ha registrado contacto ni fecha aproximada. */
+  /** true if no contact and no approximate date have ever been recorded. */
   neverContacted: boolean;
   daysSince: number;
   cadence: number;
@@ -64,7 +64,7 @@ export interface Evaluation {
   updateScore: number;
   score: number;
   reasons: Reason[];
-  /** Debe aparecer en el dashboard aunque no entre en el top (regla dura). */
+  /** Must appear on the dashboard even if it's not in the top (hard rule). */
   mustShow: boolean;
 }
 
@@ -79,7 +79,7 @@ export function cadenceFor(person: Pick<ScoringPerson, "relevance" | "cadenceDay
   return Math.max(1, c);
 }
 
-/** Último contacto = max(interacciones que cuentan, fecha aproximada); si no hay ninguna, la fecha de alta. */
+/** Last contact = max(counting interactions, approximate date); if there are none, the creation date. */
 export function computeLastContact(person: Pick<ScoringPerson, "lastInteractionAt" | "approxLastContact" | "createdAt">): {
   date: Date;
   never: boolean;
@@ -96,13 +96,13 @@ export function statusForRatio(ratio: number): ContactStatus {
   return "muy_vencido";
 }
 
-/** Novedad que cuenta para la puntuación: activa y dentro de la ventana. */
+/** Update that counts towards the score: active and within the window. */
 export function isScoringUpdate(u: ScoringUpdate, now: Date, timeZone = DEFAULT_TIMEZONE): boolean {
   const age = daysBetween(u.date, now, timeZone);
   return u.status === "activa" && age >= 0 && age <= UPDATE_WINDOW_DAYS;
 }
 
-/** Novedad sugerida visible (no caducada). */
+/** Visible suggested update (not expired). */
 export function isVisibleSuggestion(u: ScoringUpdate, now: Date, timeZone = DEFAULT_TIMEZONE): boolean {
   return u.status === "sugerida" && daysBetween(u.date, now, timeZone) <= UPDATE_WINDOW_DAYS;
 }
@@ -176,8 +176,8 @@ export function evaluatePerson(person: ScoringPerson, updates: ScoringUpdate[], 
 }
 
 /**
- * Selección de "Contacta esta semana":
- * todas las obligatorias (relevancia ≥ 4 vencidas o con novedad importante) ∪ top N del resto con score > 0.
+ * Selection for "Contacta esta semana" (reach out this week):
+ * all mandatory ones (relevance ≥ 4 that are overdue or have an important update) ∪ top N of the rest with score > 0.
  */
 export function selectRecommendations(evaluations: Evaluation[], topN = DEFAULT_TOP_N): Evaluation[] {
   const candidates = evaluations.filter((e) => !e.excluded && e.score > 0);
@@ -194,7 +194,7 @@ export interface HealthRow {
   percent: number;
 }
 
-/** % de personas al día (estado al_dia o pronto) por relevancia. Excluye archivadas. */
+/** % of people up to date (status al_dia or pronto) per relevance level. Excludes archived people. */
 export function networkHealth(evaluations: Evaluation[], archivedIds: Set<string> = new Set()): HealthRow[] {
   const rows: HealthRow[] = [];
   for (const r of [5, 4, 3, 2, 1] as Relevance[]) {

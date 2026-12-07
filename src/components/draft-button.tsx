@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { draftMessageAction } from "@/app/actions";
 
-/** "Idea de mensaje": genera un borrador (IA o plantilla) para copiar. Nunca envía nada. */
+/** "Idea de mensaje" (message idea): generates a draft (AI or template) to copy. Never sends anything. */
 export function DraftButton({ personId }: { personId: string }) {
   const [text, setText] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);

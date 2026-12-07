@@ -4,7 +4,7 @@ function isLeap(y: number) {
   return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 }
 
-/** Días hasta el próximo cumpleaños (0 = hoy). El 29-feb se celebra el 28-feb en años no bisiestos. */
+/** Days until the next birthday (0 = today). Feb 29 is celebrated on Feb 28 in non-leap years. */
 export function daysUntilBirthday(month: number, day: number, now: Date, timeZone = DEFAULT_TIMEZONE): number {
   const [y, m, d] = toLocalDay(now, timeZone).split("-").map(Number);
   const today = Date.UTC(y, m - 1, d);

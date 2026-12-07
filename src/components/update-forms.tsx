@@ -83,7 +83,7 @@ export function AddUpdateForm({ personId }: { personId: string }) {
   );
 }
 
-/** Pegar un post/notificación de LinkedIn → clasificador (reglas o IA) → formulario prellenado que se confirma. */
+/** Paste a LinkedIn post/notification → classifier (rules or AI) → prefilled form to confirm. */
 export function PasteLinkedinForm({ personId }: { personId: string }) {
   const [text, setText] = useState("");
   const [prefill, setPrefill] = useState<Prefill | null>(null);

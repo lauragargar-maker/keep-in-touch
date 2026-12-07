@@ -5,7 +5,7 @@ import type { LinkedinConnection } from "./csv";
 export interface ExistingPerson extends MatchablePerson {
   company: string | null;
   position: string | null;
-  /** Último snapshot de LinkedIn importado (null = nunca importado). */
+  /** Last imported LinkedIn snapshot (null = never imported). */
   lastSnapshot: { company: string; position: string } | null;
 }
 
@@ -35,8 +35,8 @@ export interface ImportPlan {
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
 
 /**
- * Detecta cambios respecto al snapshot anterior.
- * Sin snapshot previo (primer import) no se generan novedades.
+ * Detects changes compared to the previous snapshot.
+ * Without a previous snapshot (first import) no updates are generated.
  */
 export function detectChange(snapshot: ExistingPerson["lastSnapshot"], row: LinkedinConnection): DetectedChange | null {
   if (!snapshot) return null;
@@ -71,7 +71,7 @@ export function planLinkedinImport(rows: LinkedinConnection[], people: ExistingP
     } else if (r.kind === "ambiguo") {
       plan.ambiguous.push({ index, row, candidates: r.candidates.map((c) => ({ id: c.id, name: c.name })) });
     } else {
-      if (seen.has(r.person.id)) return; // filas duplicadas en el CSV
+      if (seen.has(r.person.id)) return; // duplicate rows in the CSV
       seen.add(r.person.id);
       const matched: MatchedRow = {
         index,

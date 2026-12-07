@@ -43,7 +43,7 @@ export interface EvaluatedPerson {
   evaluation: Evaluation;
 }
 
-/** Evalúa a todas las personas (para listado y dashboard). */
+/** Evaluates everyone (for the people list and the dashboard). */
 export async function evaluateAll(db: DB, now: Date) {
   const [peopleRows, openUpdates, s] = await Promise.all([listPeople(db), listOpenUpdates(db), getSettings(db)]);
   const scoringUpdates = openUpdates.map(toScoringUpdate);

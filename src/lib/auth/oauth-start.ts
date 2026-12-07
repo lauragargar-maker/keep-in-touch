@@ -4,7 +4,7 @@ import { env } from "@/lib/env";
 import { buildAuthUrl, createOAuthClient, type OAuthPurpose } from "./google";
 import { OAUTH_COOKIE } from "./session";
 
-/** Inicia el flujo OAuth (state + PKCE guardados en cookie httpOnly de 10 min). */
+/** Starts the OAuth flow (state + PKCE stored in a 10-minute httpOnly cookie). */
 export async function startOAuth(purpose: OAuthPurpose): Promise<NextResponse> {
   if (!env.googleConfigured()) return NextResponse.redirect(new URL("/login?error=Google+OAuth+no+configurado", env.appUrl()));
   const client = createOAuthClient();

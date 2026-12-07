@@ -5,16 +5,16 @@ export const DEFAULT_RECIPIENT_THRESHOLD = 5;
 export interface ContactSignal {
   source: "manual" | "gmail";
   direction: Direction;
-  /** Nº total de destinatarios (To + Cc) del email. */
+  /** Total number of recipients (To + Cc) of the email. */
   recipients?: number;
   threshold?: number;
 }
 
 /**
- * ¿Esta interacción cuenta como "contacto" para reiniciar la cadencia?
- * - Manual: siempre.
- * - Gmail enviado: sí si nº de destinatarios ≤ umbral (no newsletters ni correos masivos).
- * - Gmail recibido: sí si es directo (≤ umbral). Los CC masivos no cuentan.
+ * Does this interaction count as "contact" that resets the cadence?
+ * - Manual: always.
+ * - Gmail sent: yes if the number of recipients ≤ threshold (no newsletters or mass emails).
+ * - Gmail received: yes if it's direct (≤ threshold). Mass CCs don't count.
  */
 export function countsAsContact(s: ContactSignal): boolean {
   if (s.source === "manual") return true;
@@ -23,7 +23,7 @@ export function countsAsContact(s: ContactSignal): boolean {
   return recipients >= 1 && recipients <= threshold;
 }
 
-/** ¿Esta interacción "atiende" (cierra) las novedades activas anteriores? Solo si la iniciaste tú o es manual. */
+/** Does this interaction "handle" (close) earlier active updates? Only if you initiated it or it's manual. */
 export function attendsUpdates(s: Pick<ContactSignal, "source" | "direction">): boolean {
   if (s.source === "manual") return true;
   return s.direction === "enviado";

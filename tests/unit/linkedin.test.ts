@@ -7,7 +7,7 @@ import { planLinkedinImport, detectChange, type ExistingPerson } from "@/lib/int
 const fixture = readFileSync(path.join(import.meta.dirname, "../fixtures/Connections.csv"), "utf8");
 
 describe("parseConnectionsCsv", () => {
-  it("salta BOM y notas, respeta comillas y descarta filas vacías", () => {
+  it("skips BOM and notes, respects quotes and drops empty rows", () => {
     const rows = parseConnectionsCsv(fixture);
     expect(rows).toHaveLength(4);
     expect(rows[0]).toMatchObject({ fullName: "Ana García", company: "Google", position: "Product Lead", email: "" });
@@ -16,12 +16,12 @@ describe("parseConnectionsCsv", () => {
     expect(rows[0].connectedOn?.toISOString().slice(0, 10)).toBe("2019-12-05");
   });
 
-  it("localiza columnas por nombre, no por posición", () => {
+  it("locates columns by name, not by position", () => {
     const csv = "Company,Last Name,First Name,Position\r\nAcme,Doe,Jane,CEO\r\n";
     expect(parseConnectionsCsv(csv)[0]).toMatchObject({ fullName: "Jane Doe", company: "Acme", position: "CEO", url: "" });
   });
 
-  it("lanza un error claro si no es el CSV correcto", () => {
+  it("throws a clear error if it isn't the right CSV", () => {
     expect(() => parseConnectionsCsv("a,b,c\n1,2,3")).toThrow(LinkedinCsvError);
   });
 
@@ -36,23 +36,23 @@ describe("parseConnectionsCsv", () => {
 
 describe("detectChange", () => {
   const row = (company: string, position: string) => ({ firstName: "A", lastName: "B", fullName: "A B", url: "", email: "", company, position, connectedOn: null });
-  it("primer import (sin snapshot) no genera novedad", () => {
+  it("first import (no snapshot) generates no update", () => {
     expect(detectChange(null, row("Google", "PM"))).toBeNull();
   });
-  it("empresa distinta → cambio_trabajo importancia 3", () => {
+  it("different company → cambio_trabajo importance 3", () => {
     expect(detectChange({ company: "Acme", position: "PM" }, row("Google", "PM"))).toMatchObject({ type: "cambio_trabajo", importance: 3, title: "Nuevo trabajo en Google" });
   });
-  it("misma empresa, puesto distinto → cambio_puesto importancia 2", () => {
+  it("same company, different title → cambio_puesto importance 2", () => {
     expect(detectChange({ company: "Acme", position: "PM" }, row("acme", "Senior PM"))).toMatchObject({ type: "cambio_puesto", importance: 2 });
   });
-  it("sin cambios o fila vacía → null", () => {
+  it("no changes or empty row → null", () => {
     expect(detectChange({ company: "Acme", position: "PM" }, row("ACME ", "pm"))).toBeNull();
     expect(detectChange({ company: "Acme", position: "PM" }, row("", ""))).toBeNull();
   });
 });
 
 describe("planLinkedinImport", () => {
-  it("separa cambios, sin cambios, nuevos y ambiguos", () => {
+  it("separates changes, unchanged, new and ambiguous", () => {
     const rows = parseConnectionsCsv(fixture);
     const people: ExistingPerson[] = [
       { id: "ana", name: "Ana García", linkedinUrl: "linkedin.com/in/ana-garcia", emails: [], company: "Acme", position: "PM", lastSnapshot: { company: "Acme", position: "PM" } },

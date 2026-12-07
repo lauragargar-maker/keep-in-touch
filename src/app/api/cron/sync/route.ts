@@ -17,7 +17,7 @@ function authorized(req: NextRequest): boolean {
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
-/** Vercel Cron (diario). Avanza la sincronización de Gmail hasta el presupuesto de tiempo. */
+/** Vercel Cron (daily). Advances the Gmail sync until the time budget runs out. */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return new NextResponse("Unauthorized", { status: 401 });
   const db = await getDb();

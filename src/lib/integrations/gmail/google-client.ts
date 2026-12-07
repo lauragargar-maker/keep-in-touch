@@ -7,7 +7,7 @@ import { env } from "@/lib/env";
 import { createOAuthClient } from "@/lib/auth/google";
 import { parseAddressList, type GmailApi } from "./types";
 
-/** Cliente real de Gmail con tokens cifrados en BD; persiste los tokens refrescados. */
+/** Real Gmail client with tokens encrypted in the DB; persists refreshed tokens. */
 export async function createGmailApi(db: DB): Promise<GmailApi | null> {
   const s = await getSettings(db);
   if (!s.gmailTokens) return null;

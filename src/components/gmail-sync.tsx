@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { syncGmailAction } from "@/app/actions";
 
-/** Repite la sincronización por lotes hasta terminar, mostrando el progreso. */
+/** Repeats the batched sync until it finishes, showing progress. */
 export function GmailSyncButton() {
   const router = useRouter();
   const [status, setStatus] = useState<string | null>(null);

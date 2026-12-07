@@ -16,13 +16,13 @@ function item(notes: string): EvaluatedPerson {
 }
 
 describe("buildDraftContext", () => {
-  it("no incluye notas si no hay permiso", () => {
+  it("doesn't include notes without permission", () => {
     const c = buildDraftContext(item("Dos hijos"), { now: NOW, timeZone: "Europe/Madrid", includeNotes: false });
     expect(c.notes).toBeUndefined();
     expect(c).toMatchObject({ name: "Ana García", company: "Google", lastContactText: "hace 2 meses" });
     expect(c.reasons[0]).toContain("que no habláis");
   });
-  it("incluye notas con permiso; omite notas vacías", () => {
+  it("includes notes with permission; omits empty notes", () => {
     expect(buildDraftContext(item("Dos hijos"), { now: NOW, timeZone: "Europe/Madrid", includeNotes: true }).notes).toBe("Dos hijos");
     expect(buildDraftContext(item("   "), { now: NOW, timeZone: "Europe/Madrid", includeNotes: true }).notes).toBeUndefined();
   });

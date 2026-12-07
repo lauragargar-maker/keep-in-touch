@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  // El CSV de LinkedIn (hasta 4 MB; Vercel admite 4,5 MB por petición) viaja en server actions: subir el límite por defecto de 1 MB.
+  // The LinkedIn CSV (up to 4 MB; Vercel allows 4.5 MB per request) is sent through server actions: raise the default 1 MB limit.
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   serverExternalPackages: ["@electric-sql/pglite"],
 };

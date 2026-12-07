@@ -3,8 +3,8 @@ import type { DraftContext } from "@/lib/integrations/ai/provider";
 import type { EvaluatedPerson } from "./dashboard";
 
 /**
- * Contexto para el borrador de mensaje. Las notas privadas solo se incluyen si el borrador lo redacta la IA
- * y la usuaria lo ha permitido expresamente en Ajustes.
+ * Context for the message draft. Private notes are only included if the AI writes the draft
+ * and the user has explicitly allowed it in Settings.
  */
 export function buildDraftContext(item: EvaluatedPerson, opts: { now: Date; timeZone: string; includeNotes: boolean }): DraftContext {
   const { person, evaluation } = item;

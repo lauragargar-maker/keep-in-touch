@@ -6,7 +6,7 @@ export type DB = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 const MIGRATIONS = path.join(process.cwd(), "drizzle");
 
-/** BD en memoria (tests) o en disco (desarrollo local sin Postgres). */
+/** In-memory DB (tests) or on-disk DB (local development without Postgres). */
 export async function createPgliteDb(dataDir?: string): Promise<DB> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
@@ -28,8 +28,8 @@ async function createPostgresDb(url: string): Promise<DB> {
 const globalForDb = globalThis as unknown as { __keepInTouchDb?: Promise<DB> };
 
 /**
- * Producción: `DATABASE_URL` (Neon/Postgres). Las migraciones se aplican con `npm run db:migrate` en el despliegue.
- * Desarrollo sin `DATABASE_URL`: PGlite persistido en `.data/` y migrado automáticamente.
+ * Production: `DATABASE_URL` (Neon/Postgres). Migrations are applied with `npm run db:migrate` on deploy.
+ * Development without `DATABASE_URL`: PGlite persisted in `.data/` and migrated automatically.
  */
 export function getDb(): Promise<DB> {
   if (!globalForDb.__keepInTouchDb) {
@@ -39,7 +39,7 @@ export function getDb(): Promise<DB> {
   return globalForDb.__keepInTouchDb;
 }
 
-/** Solo tests: inyectar una BD. */
+/** Tests only: inject a DB. */
 export function setDbForTests(db: DB) {
   globalForDb.__keepInTouchDb = Promise.resolve(db);
 }

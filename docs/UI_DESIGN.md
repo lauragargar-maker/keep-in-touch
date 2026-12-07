@@ -1,50 +1,51 @@
-# Diseño de UI — En contacto v1
+# UI design — Keep in touch (En contacto) v1
 
-Documento de diseño de la interfaz, con el **porqué** de cada decisión. Complementa `PLAN.md`.
+Interface design document, with the **why** behind each decision. Complements `PLAN.md`.
+The UI itself is in Spanish; on-screen labels are quoted in Spanish with an English translation.
 
-## 1. Principios
+## 1. Principles
 
-| # | Principio | Por qué |
+| # | Principle | Why |
 |---|---|---|
-| P1 | **Acción primero**: la pantalla de inicio responde "¿a quién escribo hoy?" antes que nada | El objetivo de la herramienta no es almacenar contactos sino provocar follow-ups. Un CRM que abre con una tabla invita a "gestionar", no a actuar |
-| P2 | **Siempre explicar el porqué** de cada recomendación ("Hace 74 días… objetivo cada 30") | Una recomendación sin motivo genera desconfianza y se ignora; el motivo además da el tema de conversación |
-| P3 | **Registrar un contacto en 1 clic** ("Ya hablé") | Si registrar cuesta, se deja de hacer y el sistema recomienda mal. Es el bucle de datos más importante |
-| P4 | **Tono cálido, sin culpa** | Es una herramienta de amistades: nada de "¡VENCIDO!" en rojo chillón. Usamos "Hace tiempo que no habláis" y colores suaves |
-| P5 | **Mobile-friendly** | El momento natural de escribir a alguien suele ser con el móvil en la mano |
-| P6 | **Mínimo JavaScript en cliente**: Server Components + Server Actions con formularios HTML | Más rápido, más simple de testear, funciona aunque falle JS, menos superficie de errores |
-| P7 | **Accesible**: el estado nunca se comunica solo con color (siempre texto + color), contraste AA, foco visible, etiquetas en formularios | Requisito básico de calidad |
+| P1 | **Action first**: the home screen answers "who do I write to today?" before anything else | The tool's goal isn't storing contacts but prompting follow-ups. A CRM that opens with a table invites "managing", not acting |
+| P2 | **Always explain the why** behind each recommendation ("Hace 74 días… objetivo cada 30" — 74 days… target every 30) | A recommendation without a reason breeds distrust and gets ignored; the reason also gives you a conversation topic |
+| P3 | **Log a contact in 1 click** ("Ya hablé" — I talked to them) | If logging is costly, people stop doing it and the system recommends badly. It's the most important data loop |
+| P4 | **Warm tone, no guilt** | It's a tool for friendships: no glaring red "OVERDUE!". We use "Hace tiempo que no habláis" (it's been a while since you talked) and soft colors |
+| P5 | **Mobile-friendly** | The natural moment to write to someone is usually with your phone in hand |
+| P6 | **Minimal client-side JavaScript**: Server Components + Server Actions with HTML forms | Faster, easier to test, works even if JS fails, smaller error surface |
+| P7 | **Accessible**: status is never conveyed by color alone (always text + color), AA contrast, visible focus, labelled form fields | Basic quality requirement |
 
-## 2. Arquitectura de información
+## 2. Information architecture
 
 ```
-Hoy (Dashboard)  ·  Personas  ·  Importar  ·  Ajustes
-                      └─ Ficha de persona (/personas/[id])
-                      └─ Nueva persona
+Hoy (Today / Dashboard)  ·  Personas (People)  ·  Importar (Import)  ·  Ajustes (Settings)
+                              └─ Person profile (/personas/[id])
+                              └─ New person
 ```
-- **4 secciones de primer nivel**, barra superior fija. En móvil la barra se convierte en una fila de 4 iconos+texto (alcanzables con el pulgar no es crítico en la v1, así que mantenemos barra superior por simplicidad).
-- **Por qué "Hoy" y no "Dashboard"**: comunica que es una lista de tareas del día, no un panel de métricas (P1).
-- **Por qué Importar es de primer nivel**: LinkedIn y Gmail son las fuentes que mantienen los datos frescos; esconderlos en Ajustes reduce su uso.
+- **4 top-level sections**, fixed top bar. On mobile the bar could become a row of 4 icons+text (thumb reachability isn't critical in v1, so we keep a top bar for simplicity).
+- **Why "Hoy" (Today) and not "Dashboard"**: it signals a to-do list for the day, not a metrics panel (P1).
+- **Why Import is top-level**: LinkedIn and Gmail are the sources that keep the data fresh; hiding them in Settings reduces their use.
 
-## 3. Sistema visual
+## 3. Visual system
 
-- **Paleta**: fondo piedra muy claro (`stone-50`), tarjetas blancas, texto `stone-900/600`, **acento índigo** (`indigo-600`) solo para acciones primarias. Un único acento = el ojo sabe dónde hacer clic.
-- **Estados de contacto** (chip con texto + color suave):
-  | Estado | Texto | Color |
+- **Palette**: very light stone background (`stone-50`), white cards, `stone-900/600` text, **indigo accent** (`indigo-600`) only for primary actions. A single accent = the eye knows where to click.
+- **Contact statuses** (chip with text + soft color):
+  | Status | Text | Color |
   |---|---|---|
-  | al_dia | "Al día" | verde (`emerald-100/800`) |
-  | pronto | "Pronto" | ámbar (`amber-100/800`) |
-  | vencido | "Toca escribir" | naranja (`orange-100/800`) |
-  | muy_vencido | "Hace mucho" | rosa (`rose-100/800`) |
-  Por qué: lenguaje humano en lugar de "vencido" (P4) y nunca solo color (P7).
-- **Relevancia**: 5 puntos (`●●●○○`) + `aria-label="Relevancia 3 de 5"`. Por qué: se lee de un vistazo, ocupa poco y no se confunde con valoraciones de "calidad" como las estrellas.
-- **Avatar**: iniciales sobre color derivado del nombre (hash determinista). Por qué: no tenemos fotos (no hacemos scraping) y ayuda a reconocer a la persona en listas.
-- **Tipografía**: fuente del sistema (sin descargas), tamaños 14/16/20/24. Por qué: rendimiento y legibilidad nativa.
-- **Fechas relativas** ("hace 3 semanas") con la fecha exacta en `title`/tooltip. Por qué: lo relevante es la distancia temporal, no el día exacto.
-- **Novedades** con icono por tipo: 💼 cambio de trabajo, 📈 cambio de puesto, 👶 hijo, 💍 boda, 🏠 mudanza, 🏆 logro, ✨ otro.
+  | al_dia | "Al día" (up to date) | green (`emerald-100/800`) |
+  | pronto | "Pronto" (soon) | amber (`amber-100/800`) |
+  | vencido | "Toca escribir" (time to write) | orange (`orange-100/800`) |
+  | muy_vencido | "Hace mucho" (it's been a long time) | rose (`rose-100/800`) |
+  Why: human language instead of "overdue" (P4) and never color alone (P7).
+- **Relevance**: 5 dots (`●●●○○`) + `aria-label="Relevancia 3 de 5"`. Why: readable at a glance, compact, and not confused with "quality" ratings the way stars would be.
+- **Avatar**: initials over a color derived from the name (deterministic hash). Why: we have no photos (no scraping) and it helps recognize people in lists.
+- **Typography**: system font (no downloads), sizes 14/16/20/24. Why: performance and native legibility.
+- **Relative dates** ("hace 3 semanas" — 3 weeks ago) with the exact date in `title`/tooltip. Why: what matters is the time distance, not the exact day.
+- **Updates** with an icon per type: 💼 job change, 📈 role change, 👶 child, 💍 wedding, 🏠 move, 🏆 achievement, ✨ other.
 
-## 4. Pantallas
+## 4. Screens
 
-### 4.1 Hoy (Dashboard)
+### 4.1 Hoy (Today / Dashboard)
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ Hola 👋  3 personas te esperan esta semana · 2 novedades      │
@@ -62,21 +63,22 @@ Hoy (Dashboard)  ·  Personas  ·  Importar  ·  Ajustes
 │                                       │ 🎂 CUMPLEAÑOS        │
 └───────────────────────────────────────┴──────────────────────┘
 ```
-- **Columna principal = recomendaciones** (P1); lateral = contexto. En móvil se apilan: recomendaciones → novedades → salud → cumpleaños.
-- **Tarjeta de recomendación**: nombre, rol, relevancia, estado, **motivos en viñetas** (P2) y 3 acciones:
-  - **"Ya hablé"** (primaria): despliega in situ (`<details>`, sin JS) un mini-formulario con canal (por defecto *mensaje*), fecha (hoy) y nota opcional. Al enviar, la tarjeta desaparece. Por qué `<details>`: 1 clic, sin modales, funciona sin JS (P3, P6).
-  - **"Posponer"**: 1 semana / 1 mes / 3 meses. Por qué: a veces sabes que no es el momento; sin esto la lista se llena de ruido y se deja de mirar.
-  - **"Idea de mensaje"**: genera un borrador para copiar (con Claude si la IA está activa; si no, con una plantilla). Nunca se envía solo.
-- **Estado vacío**: "¡Todo al día! 🎉" + enlace a Personas. Por qué: refuerzo positivo (P4).
-- **Avisos** (banda superior discreta): error de Gmail con botón "Reconectar".
+(Contacta esta semana = reach out this week; Novedades = updates; Salud de tu red = network health; Cumpleaños = birthdays.)
+- **Main column = recommendations** (P1); sidebar = context. On mobile they stack: recommendations → updates → health → birthdays.
+- **Recommendation card**: name, role, relevance, status, **bulleted reasons** (P2) and 3 actions:
+  - **"Ya hablé"** (I talked to them; primary): expands in place (`<details>`, no JS) into a mini form with channel (default *mensaje* — message), date (today) and an optional note. On submit, the card disappears. Why `<details>`: 1 click, no modals, works without JS (P3, P6).
+  - **"Posponer"** (snooze): 1 week / 1 month / 3 months. Why: sometimes you know it's not the right time; without this the list fills with noise and you stop looking at it.
+  - **"Idea de mensaje"** (message idea): generates a draft to copy (with Claude if AI is enabled; otherwise with a template). Never sent automatically.
+- **Empty state**: "¡Todo al día! 🎉" (all caught up) + link to People. Why: positive reinforcement (P4).
+- **Notices** (discreet top banner): Gmail error with a "Reconnect" button.
 
-### 4.2 Personas (listado)
-- Buscador por nombre/empresa + filtros (relevancia, estado, etiqueta, archivadas) en una fila. Filtros como query params → URLs compartibles y botón atrás funcional.
-- Tabla en escritorio (nombre, empresa·puesto, relevancia, último contacto, estado); en móvil, lista de tarjetas compactas.
-- **Edición en bloque**: casillas + barra "Con seleccionadas: relevancia [▾] etiqueta [+] [Aplicar]". Por qué: tras importar decenas de contactos, asignar relevancia uno a uno es inviable (validación ronda 1).
-- Orden por defecto: estado (más urgente primero), luego relevancia.
+### 4.2 Personas (People list)
+- Search by name/company + filters (relevance, status, tag, archived) in one row. Filters as query params → shareable URLs and a working back button.
+- Table on desktop (name, company·position, relevance, last contact, status); on mobile, a list of compact cards.
+- **Bulk editing**: checkboxes + a "With selected: relevance [▾] tag [+] [Apply]" bar. Why: after importing dozens of contacts, setting relevance one by one is unworkable (validation round 1).
+- Default order: status (most urgent first), then relevance.
 
-### 4.3 Ficha de persona
+### 4.3 Person profile
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ (AG) Ana García   ●●●●●   [Toca escribir]        [Editar]    │
@@ -92,53 +94,54 @@ Hoy (Dashboard)  ·  Personas  ·  Importar  ·  Ajustes
 │                                  │ Le gusta el running…      │
 └──────────────────────────────────┴───────────────────────────┘
 ```
-- **Historial único** que mezcla interacciones y novedades. Por qué: antes de escribir a alguien quieres "la historia" de un vistazo, no saltar entre pestañas.
-- Las novedades *sugeridas* aparecen resaltadas con [Confirmar]/[Descartar].
-- **Pegar texto de LinkedIn**: textarea → "Analizar" → formulario prellenado (tipo, título, importancia) que la usuaria confirma. Por qué: la detección automática se equivoca; la persona decide (plan §5.2).
-- Las notas se editan en la propia ficha (son la memoria de la relación: hijos, aficiones…).
+(Historial = history, reverse chronological; Acciones rápidas = quick actions: log contact, add update, paste LinkedIn text, snooze, archive; Notas = notes.)
+- **Single history** that mixes interactions and updates. Why: before writing to someone you want "the story" at a glance, not to jump between tabs.
+- *Suggested* updates appear highlighted with [Confirm]/[Dismiss].
+- **Paste LinkedIn text**: textarea → "Analizar" (Analyze) → prefilled form (type, title, importance) that the user confirms. Why: automatic detection makes mistakes; the person decides (plan §5.2).
+- Notes are edited on the profile itself (they are the memory of the relationship: kids, hobbies…).
 
-### 4.4 Importar
-Pasos visibles **1 Subir → 2 Revisar → 3 Hecho**.
-- **LinkedIn**: instrucciones breves de cómo descargar el CSV (con enlace) + subida del archivo.
-- **Revisar**: tres grupos plegables: *Cambios detectados* (marcados), *Coincidencias sin cambios* (informativo), *Contactos nuevos* (**desmarcados por defecto**, con "seleccionar todos", relevancia y etiqueta en bloque). Por qué: un export de LinkedIn tiene cientos de contactos y la mayoría no son ex-compañeros cercanos; importar todo ensuciaría el dashboard.
-- **Gmail**: estado de conexión, última sincronización y "Sincronizar ahora" con progreso.
+### 4.4 Importar (Import)
+Visible steps **1 Upload → 2 Review → 3 Done**.
+- **LinkedIn**: short instructions on how to download the CSV (with a link) + file upload.
+- **Review**: three collapsible groups: *Detected changes* (checked), *Matches without changes* (informational), *New contacts* (**unchecked by default**, with "select all", bulk relevance and tag). Why: a LinkedIn export has hundreds of contacts and most aren't close former coworkers; importing everything would clutter the dashboard.
+- **Gmail**: connection status, last sync and "Sincronizar ahora" (Sync now) with progress.
 
-### 4.5 Ajustes
-Cadencias por relevancia (5 campos numéricos con valores por defecto), umbral de destinatarios de email, Gmail (conectar/desconectar), IA (interruptor + aviso de privacidad: qué datos se envían), **Exportar todo (JSON)**.
+### 4.5 Ajustes (Settings)
+Cadences per relevance (5 numeric fields with defaults), email recipient threshold, Gmail (connect/disconnect), AI (toggle + privacy notice: what data is sent), **Export everything (JSON)**.
 
-## 5. Microcopy (ES)
-- Motivos: "Hace {n} días que no habláis (objetivo: cada {c})", "Nunca has registrado un contacto", "Novedad: {título} ({hace x})", "Cumpleaños en {n} días".
-- Botones en infinitivo o primera persona coloquial: "Ya hablé", "Posponer", "Felicitar".
-- Confirmaciones destructivas (borrar persona) con `confirm` nativo + texto explícito.
+## 5. Microcopy (Spanish UI)
+- Reasons: "Hace {n} días que no habláis (objetivo: cada {c})" ({n} days since you talked, target every {c}), "Nunca has registrado un contacto" (you've never logged a contact), "Novedad: {title} ({x ago})" (update), "Cumpleaños en {n} días" (birthday in {n} days).
+- Buttons use the infinitive or a colloquial first person: "Ya hablé" (I talked to them), "Posponer" (snooze), "Felicitar" (congratulate).
+- Destructive confirmations (deleting a person) use the native `confirm` + explicit text.
 
-## 6. Decisiones descartadas
-| Alternativa | Por qué se descartó |
+## 6. Rejected alternatives
+| Alternative | Why it was rejected |
 |---|---|
-| Kanban por estado | Visualmente atractivo, pero mover tarjetas no es la acción real (escribir a alguien sí) |
-| Gamificación (rachas, puntos) | Choca con P4: convierte amistades en métricas y genera culpa |
-| Modales para registrar contacto | Más clics, peor en móvil y requieren JS |
-| Librería de componentes (shadcn/MUI) | Para ~6 pantallas, Tailwind directo es más ligero y sin dependencias que mantener |
-| Gráficos en el dashboard | No ayudan a decidir a quién escribir; la "salud de la red" basta con barras simples |
+| Kanban by status | Visually appealing, but moving cards isn't the real action (writing to someone is) |
+| Gamification (streaks, points) | Clashes with P4: turns friendships into metrics and creates guilt |
+| Modals for logging contact | More clicks, worse on mobile and they require JS |
+| Component library (shadcn/MUI) | For ~6 screens, plain Tailwind is lighter and has no dependencies to maintain |
+| Charts on the dashboard | They don't help decide who to write to; simple bars are enough for "network health" |
 
-## 7. Implementación: capturas
+## 7. Implementation: screenshots
 
-| Pantalla | Captura |
+| Screen | Screenshot |
 |---|---|
-| Hoy | ![Hoy](screenshots/hoy.png) |
-| Hoy — "Ya hablé" desplegado + idea de mensaje | ![Acciones](screenshots/hoy-acciones.png) |
-| Hoy en móvil | ![Móvil](screenshots/hoy-movil.png) |
-| Personas (filtros + edición en bloque) | ![Personas](screenshots/personas.png) |
-| Ficha (historial unificado + texto de LinkedIn analizado) | ![Ficha](screenshots/ficha.png) |
-| Importar — paso 2 Revisar | ![Importar](screenshots/importar-revision.png) |
-| Ajustes | ![Ajustes](screenshots/ajustes.png) |
+| Today | ![Today](screenshots/hoy.png) |
+| Today — "Ya hablé" expanded + message idea | ![Actions](screenshots/hoy-acciones.png) |
+| Today on mobile | ![Mobile](screenshots/hoy-movil.png) |
+| People (filters + bulk editing) | ![People](screenshots/personas.png) |
+| Profile (unified history + analyzed LinkedIn text) | ![Profile](screenshots/ficha.png) |
+| Import — step 2 Review | ![Import](screenshots/importar-revision.png) |
+| Settings | ![Settings](screenshots/ajustes.png) |
 
-## 8. Desviaciones respecto al diseño inicial (y por qué)
+## 8. Deviations from the initial design (and why)
 
-| Diseño | Implementado | Motivo |
+| Design | Implemented | Reason |
 |---|---|---|
-| "Idea de mensaje" solo con IA | Siempre visible; sin IA usa plantilla | Una plantilla con el nombre y la novedad ya rompe el bloqueo de "¿qué le digo?"; ocultarlo restaba valor sin IA |
-| Barra de navegación igual en móvil | En móvil la navegación baja a una segunda fila a ancho completo | Evita que "Salir" quede descolgado y deja las 4 secciones a un toque |
-| "Felicitar" | Botón "🎉 Ya le felicité" | Deja claro que registra algo que ya has hecho (la app nunca envía mensajes) |
-| Pospuestas en el listado | Se muestran con "⏸ Pospuesta" en lugar del chip de estado | El estado de contacto confunde si la has silenciado a propósito |
-| Flecha nativa de los desplegables | Flecha propia (SVG) con margen derecho en todos los `<select>` | La nativa quedaba pegada al borde (feedback de la usuaria al probar la v1) |
-| Borradores sin notas | Casilla opcional en Ajustes «Permitir que use mis notas…» | Petición de la usuaria: mensajes más personales, solo con consentimiento explícito |
+| "Idea de mensaje" only with AI | Always visible; without AI it uses a template | A template with the name and the update already breaks the "what do I say?" block; hiding it removed value without AI |
+| Same navigation bar on mobile | On mobile the navigation drops to a full-width second row | Keeps "Salir" (Log out) from dangling and puts the 4 sections one tap away |
+| "Felicitar" (congratulate) | "🎉 Ya le felicité" (I already congratulated them) button | Makes it clear it records something you've already done (the app never sends messages) |
+| Snoozed people in the list | Shown with "⏸ Pospuesta" (snoozed) instead of the status chip | The contact status is confusing if you silenced them on purpose |
+| Native select arrow | Custom arrow (SVG) with right padding on every `<select>` | The native one sat flush against the border (user feedback while testing v1) |
+| Drafts without notes | Optional checkbox in Settings "Permitir que use mis notas…" (allow it to use my notes) | User request: more personal messages, only with explicit consent |

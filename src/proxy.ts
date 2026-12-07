@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isPublicPath, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 
 /**
- * Primera capa (optimista): redirige a /login si no hay sesión válida.
- * Cada página, server action y route handler vuelve a comprobarlo con requireOwner()/currentOwner().
+ * First (optimistic) layer: redirects to /login if there is no valid session.
+ * Every page, server action and route handler checks again with requireOwner()/currentOwner().
  */
 export async function proxy(req: NextRequest) {
   if (isPublicPath(req.nextUrl.pathname)) return NextResponse.next();

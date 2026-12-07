@@ -15,7 +15,7 @@ export async function createSessionToken(email: string, secret: string, now = ne
     .sign(enc(secret));
 }
 
-/** Devuelve el email si el token es válido y pertenece a la propietaria; si no, null. */
+/** Returns the email if the token is valid and belongs to the owner; null otherwise. */
 export async function verifySessionToken(token: string | undefined, secret: string, ownerEmail: string): Promise<string | null> {
   if (!token || !secret) return null;
   try {
@@ -31,12 +31,12 @@ export function sessionCookieOptions(secure: boolean) {
   return { httpOnly: true, secure, sameSite: "lax" as const, path: "/", maxAge: SESSION_DAYS * 86_400 };
 }
 
-/** El login de desarrollo/e2e solo existe fuera de producción y con un flag explícito. */
+/** The development/e2e login only exists outside production and behind an explicit flag. */
 export function devLoginAllowed(e: Record<string, string | undefined> = process.env): boolean {
   return e.NODE_ENV !== "production" && e.DEV_LOGIN === "1";
 }
 
-/** Rutas públicas (no requieren sesión). */
+/** Public routes (no session required). */
 export function isPublicPath(pathname: string): boolean {
   return (
     pathname === "/login" ||

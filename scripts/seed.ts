@@ -1,4 +1,4 @@
-/** Datos de ejemplo para probar la app en local (PGlite en .data/ o DATABASE_URL). Uso: npm run db:seed */
+/** Sample data to try the app locally (PGlite in .data/ or DATABASE_URL). Usage: npm run db:seed */
 import { getDb } from "../src/lib/db/client";
 import { addInteraction, addSnapshot, addUpdate, createPerson } from "../src/lib/db/repo";
 import { people } from "../src/lib/db/schema";

@@ -6,7 +6,7 @@ export interface Classification {
   importance: Importance;
 }
 
-/** Palabra(s) completas con límites Unicode (\b de JS no reconoce letras con tilde). */
+/** Whole word(s) with Unicode boundaries (JS \b doesn't recognize accented letters). */
 function w(alternatives: string): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives})(?![\\p{L}\\p{N}])`, "iu");
 }
@@ -18,7 +18,7 @@ interface Rule {
   patterns: RegExp[];
 }
 
-/** Reglas ES/EN. El orden importa: la primera que encaja gana. */
+/** Spanish/English rules. Order matters: the first match wins. */
 const RULES: Rule[] = [
   {
     type: "hijo",
@@ -67,7 +67,7 @@ const RULES: Rule[] = [
   },
 ];
 
-/** Clasificador por reglas. Devuelve null si no detecta nada relevante. */
+/** Rule-based classifier. Returns null if nothing relevant is detected. */
 export function classifyByRules(text: string): Classification | null {
   const t = text.trim();
   if (!t) return null;

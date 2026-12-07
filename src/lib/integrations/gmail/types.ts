@@ -1,6 +1,6 @@
 export interface GmailMessageMeta {
   id: string;
-  /** Email (normalizado) del remitente. */
+  /** Sender email (normalized). */
   from: string;
   to: string[];
   cc: string[];
@@ -9,15 +9,15 @@ export interface GmailMessageMeta {
   snippet: string;
 }
 
-/** Subconjunto de la API de Gmail que usamos (permite un cliente falso en tests). */
+/** Subset of the Gmail API we use (allows a fake client in tests). */
 export interface GmailApi {
   listMessageIds(query: string, pageToken: string | null): Promise<{ ids: string[]; nextPageToken: string | null }>;
   getMessage(id: string): Promise<GmailMessageMeta>;
 }
 
 /**
- * Parsea una cabecera de direcciones: `"García, Ana" <ana@x.com>, bob@y.com` → ["ana@x.com", "bob@y.com"].
- * Respeta comas dentro de comillas y ignora grupos vacíos.
+ * Parses an address header: `"García, Ana" <ana@x.com>, bob@y.com` → ["ana@x.com", "bob@y.com"].
+ * Respects commas inside quotes and ignores empty groups.
  */
 export function parseAddressList(header: string | null | undefined): string[] {
   if (!header) return [];

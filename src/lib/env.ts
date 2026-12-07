@@ -1,8 +1,8 @@
-/** Acceso tipado a variables de entorno, con errores claros si falta algo obligatorio. */
+/** Typed access to environment variables, with clear errors when a required one is missing. */
 
 function required(name: string): string {
   const v = process.env[name];
-  if (!v) throw new Error(`Falta la variable de entorno ${name} (ver README → Configuración)`);
+  if (!v) throw new Error(`Missing environment variable ${name} (see README → Local development)`);
   return v;
 }
 

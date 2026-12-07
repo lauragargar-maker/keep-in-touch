@@ -12,7 +12,7 @@ body {
   @apply bg-stone-50 text-stone-900 antialiased;
 }
 
-/* Foco visible y consistente (accesibilidad) */
+/* Visible, consistent focus (accessibility) */
 :focus-visible {
   @apply outline-2 outline-offset-2 outline-indigo-600;
 }
@@ -52,7 +52,7 @@ details > summary::-webkit-details-marker {
     @apply mb-3 text-xs font-semibold uppercase tracking-wide text-stone-500;
   }
 
-/* Desplegables: flecha propia con margen (la nativa queda pegada al borde) */
+/* Selects: custom arrow with padding (the native one sits flush against the border) */
 select.input {
   appearance: none;
   -webkit-appearance: none;

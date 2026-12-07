@@ -7,7 +7,7 @@ import { interactions, linkedinSnapshots, people, personEmails, settings, update
 
 export class ValidationError extends Error {}
 
-// ───────────────────────────── Personas ─────────────────────────────
+// ────────────────────────────── People ──────────────────────────────
 
 export interface PersonInput {
   name: string;
@@ -145,7 +145,7 @@ async function emailsByPerson(db: DB, ids?: string[]): Promise<Map<string, strin
   return map;
 }
 
-/** Todas las personas con emails y fecha del último contacto que cuenta. */
+/** All people with their emails and the date of the last contact that counts. */
 export async function listPeople(db: DB): Promise<PersonRow[]> {
   const [rows, emails, lasts] = await Promise.all([
     db.select().from(people).orderBy(asc(people.name)),
@@ -172,7 +172,7 @@ export async function getPerson(db: DB, id: string) {
   return { person: { ...p, emails: emails.get(id) ?? [], lastInteractionAt } as PersonRow, interactions: ints, updates: ups };
 }
 
-// ─────────────────────────── Interacciones ──────────────────────────
+// ─────────────────────────── Interactions ───────────────────────────
 
 export interface InteractionInput {
   personId: string;
@@ -186,9 +186,9 @@ export interface InteractionInput {
 }
 
 /**
- * Registra una interacción (idempotente por persona + external_id).
- * Si la interacción "atiende" novedades, marca como atendidas las activas anteriores o del mismo día.
- * Devuelve true si se insertó.
+ * Logs an interaction (idempotent per person + external_id).
+ * If the interaction "handles" updates, marks active updates from earlier or the same day as handled.
+ * Returns true if it was inserted.
  */
 export async function addInteraction(db: DB, input: InteractionInput, opts: { recipientThreshold?: number } = {}): Promise<boolean> {
   const counts = countsAsContact({
@@ -221,7 +221,7 @@ export async function addInteraction(db: DB, input: InteractionInput, opts: { re
       .where(and(eq(updates.personId, input.personId), eq(updates.status, "activa"), lte(updates.date, endOfDay)));
   }
   if (input.source === "manual") {
-    // Registrar contacto a mano también cancela una posposición.
+    // Logging a contact by hand also cancels a snooze.
     await db.update(people).set({ snoozedUntil: null }).where(eq(people.id, input.personId));
   }
   return true;
@@ -231,7 +231,7 @@ export async function deleteInteraction(db: DB, id: string) {
   await db.delete(interactions).where(eq(interactions.id, id));
 }
 
-// ───────────────────────────── Novedades ────────────────────────────
+// ────────────────────────────── Updates ─────────────────────────────
 
 export interface UpdateInput {
   personId: string;
@@ -282,7 +282,7 @@ export async function listOpenUpdates(db: DB) {
     .orderBy(desc(updates.date));
 }
 
-// ───────────────────────── Snapshots LinkedIn ────────────────────────
+// ───────────────────────── LinkedIn snapshots ────────────────────────
 
 export async function addSnapshot(db: DB, personId: string, company: string, position: string, at = new Date()) {
   await db.insert(linkedinSnapshots).values({ personId, company, position, importedAt: at });
@@ -296,7 +296,7 @@ export async function latestSnapshots(db: DB): Promise<Map<string, { company: st
   return new Map(rows.map((r) => [r.personId, { company: r.company, position: r.position }]));
 }
 
-// ───────────────────────────── Ajustes ──────────────────────────────
+// ───────────────────────────── Settings ─────────────────────────────
 
 export async function getSettings(db: DB): Promise<Settings & { cadences: Cadences }> {
   let [s] = await db.select().from(settings).where(eq(settings.id, 1));
