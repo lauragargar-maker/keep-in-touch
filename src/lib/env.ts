@@ -10,7 +10,13 @@ export const env = {
   ownerEmail: () => required("OWNER_EMAIL").trim().toLowerCase(),
   sessionSecret: () => required("SESSION_SECRET"),
   encryptionKey: () => required("ENCRYPTION_KEY"),
-  appUrl: () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
+  /** APP_URL, else the production domain Vercel provides, else localhost. */
+  appUrl: () =>
+    (
+      process.env.APP_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+      "http://localhost:3000"
+    ).replace(/\/$/, ""),
   googleClientId: () => required("GOOGLE_CLIENT_ID"),
   googleClientSecret: () => required("GOOGLE_CLIENT_SECRET"),
   googleConfigured: () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),

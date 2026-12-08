@@ -48,20 +48,28 @@ npm run lint       # type checking
 
 ## Cloud deployment (Vercel + Neon)
 
-1. **Database**: create a free project on [Neon](https://neon.tech) and copy the *pooled* connection string → `DATABASE_URL`.
-2. **Google OAuth** (login + Gmail), in [Google Cloud Console](https://console.cloud.google.com/):
+1. **Vercel project**: on [vercel.com/new](https://vercel.com/new), import the `keep-in-touch` repository (the app is at the root).
+   The first build will fail because there is no database yet — that's expected.
+2. **Database**: in the Vercel project → *Storage* → *Create Database* → **Neon** (free plan) → connect it to the project.
+   This sets `DATABASE_URL` (pooled, used by the app) and `DATABASE_URL_UNPOOLED` (direct, used for migrations) automatically.
+3. **Google OAuth** (login + Gmail), in [Google Cloud Console](https://console.cloud.google.com/):
    1. Create a project → *APIs & Services* → enable the **Gmail API**.
    2. *OAuth consent screen*: type **External**, add your email as a test user and the scopes `openid`, `email`, `profile`, `gmail.readonly`.
    3. **Publish the app** ("Publish app" → *In production*). Verification is not needed for personal use: Google will show the
       "Google hasn't verified this app" warning → *Advanced* → *Go to …*. If you leave it in *Testing* mode, the Gmail permission
       expires every 7 days and you would have to reconnect.
    4. *Credentials* → **OAuth client ID** (Web application). Redirect URI: `https://YOUR-APP.vercel.app/api/auth/callback`
-      (and `http://localhost:3000/api/auth/callback` for local use). Copy `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-3. **Vercel**: import the `keep-in-touch` repository (the app is at the root) and set the variables from `.env.example`
-   (`OWNER_EMAIL`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `APP_URL`, `DATABASE_URL`, `GOOGLE_*`, `CRON_SECRET`; optional `ANTHROPIC_API_KEY`, `AI_MODEL`).
+      (use the production domain shown in Vercel; add `http://localhost:3000/api/auth/callback` too for local use).
+      Copy `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+4. **Environment variables** (Vercel → *Settings* → *Environment Variables*): `OWNER_EMAIL`, `SESSION_SECRET`, `ENCRYPTION_KEY`,
+   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CRON_SECRET` (generate each secret with `openssl rand -base64 32`);
+   optional: `ANTHROPIC_API_KEY`, `AI_MODEL`, `APP_URL` (only needed for a custom domain; by default the Vercel production domain is used).
    Do **not** set `DEV_LOGIN` in production (it is ignored there anyway).
-   The build runs the migrations (`vercel.json`) and schedules the daily Gmail sync (Vercel Cron sends `Authorization: Bearer $CRON_SECRET`).
-4. Sign in with your Google account → *Importar* (Import) → *Conectar Gmail* (Connect Gmail) → *Sincronizar ahora* (Sync now). The first sync fetches the last 12 months.
+5. **Redeploy** (*Deployments* → ⋯ → *Redeploy*). The build runs the migrations (`vercel.json`) and schedules the daily Gmail sync
+   (Vercel Cron sends `Authorization: Bearer $CRON_SECRET`).
+6. Sign in with your Google account → *Importar* (Import) → *Conectar Gmail* (Connect Gmail) → *Sincronizar ahora* (Sync now). The first sync fetches the last 12 months.
+
+> ⚠️ Keep `ENCRYPTION_KEY` safe: if it changes, the stored Gmail tokens can't be decrypted and you'll need to reconnect Gmail.
 
 ## Data sources
 
