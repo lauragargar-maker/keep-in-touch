@@ -8,6 +8,8 @@ The app's user interface is in Spanish ("En contacto"); UI labels are quoted bel
 
 - 📄 Validated plan: [`docs/PLAN.md`](docs/PLAN.md) · review log: [`docs/PLAN_REVIEW_LOG.md`](docs/PLAN_REVIEW_LOG.md)
 - 🎨 UI design and rationale: [`docs/UI_DESIGN.md`](docs/UI_DESIGN.md)
+- 🗺️ Status, known limitations and backlog: [`docs/ROADMAP.md`](docs/ROADMAP.md)
+- 🤖 Context for AI coding sessions (conventions, code map, production setup): [`CLAUDE.md`](CLAUDE.md)
 
 ![Today screen](docs/screenshots/hoy.png)
 
@@ -45,6 +47,8 @@ npm test           # unit + integration (Vitest + PGlite, ~20 s)
 npm run test:e2e   # end-to-end (Playwright; starts its own server)
 npm run lint       # type checking
 ```
+
+To refresh the screenshots in `docs/screenshots/`, see the instructions at the top of `scripts/screenshots.cjs` and run `npm run docs:screenshots`.
 
 ## Cloud deployment (Vercel + Neon)
 
