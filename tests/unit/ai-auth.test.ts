@@ -110,6 +110,7 @@ describe("session and access", () => {
   });
   it("public routes", () => {
     expect(isPublicPath("/login")).toBe(true);
+    expect(isPublicPath("/privacidad")).toBe(true);
     expect(isPublicPath("/api/cron/sync")).toBe(true);
     expect(isPublicPath("/")).toBe(false);
     expect(isPublicPath("/personas/1")).toBe(false);

@@ -34,6 +34,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </button>
         </form>
       )}
+      <p className="text-xs text-stone-500">
+        <a href="/privacidad" className="underline">
+          Política de privacidad
+        </a>
+      </p>
     </div>
   );
 }

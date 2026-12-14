@@ -15,6 +15,12 @@ test("without a session it redirects to login and the API responds 401", async (
   expect((await request.get("/api/cron/sync")).status()).toBe(401);
 });
 
+test("the privacy policy is public", async ({ page }) => {
+  await page.goto("/privacidad");
+  await expect(page).toHaveURL(/\/privacidad$/);
+  await expect(page.getByRole("heading", { name: "Política de privacidad" })).toBeVisible();
+});
+
 test("create person → shows up in Today → log contact → disappears", async ({ page }) => {
   await login(page);
   await expect(page.getByText("Aún no tienes a nadie")).toBeVisible();

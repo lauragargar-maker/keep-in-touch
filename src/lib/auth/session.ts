@@ -40,6 +40,7 @@ export function devLoginAllowed(e: Record<string, string | undefined> = process.
 export function isPublicPath(pathname: string): boolean {
   return (
     pathname === "/login" ||
+    pathname === "/privacidad" ||
     pathname.startsWith("/api/auth/") ||
     pathname.startsWith("/api/cron/") ||
     pathname.startsWith("/_next/") ||
